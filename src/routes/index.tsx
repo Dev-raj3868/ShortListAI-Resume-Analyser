@@ -107,7 +107,7 @@ function Nav() {
           ))}
         </nav>
         <div className="hidden md:flex items-center gap-2">
-          <a href="#analyzer" className="group inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[0_6px_20px_-6px_rgba(37,99,235,0.6)] hover:bg-primary-dark transition-all hover:shadow-[0_10px_30px_-8px_rgba(37,99,235,0.7)]">
+          <a href="/analyzer" className="group inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[0_6px_20px_-6px_rgba(37,99,235,0.6)] hover:bg-primary-dark transition-all hover:shadow-[0_10px_30px_-8px_rgba(37,99,235,0.7)]">
             Analyze Resume Free
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </a>
@@ -123,7 +123,7 @@ function Nav() {
               {links.map(([l, h]) => (
                 <a key={l} href={h} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-secondary">{l}</a>
               ))}
-              <a href="#analyzer" className="mt-2 rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground">Analyze Resume Free</a>
+              <a href="/analyzer" className="mt-2 rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground">Analyze Resume Free</a>
             </div>
           </motion.div>
         )}
@@ -155,7 +155,7 @@ function Hero() {
             Upload your resume and job description to discover ATS issues, missing keywords, recruiter concerns, and generate a tailored resume optimized for every application.
           </motion.p>
           <motion.div variants={fadeUp} className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="#analyzer" className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_10px_30px_-8px_rgba(37,99,235,0.7)] hover:bg-primary-dark transition-all hover:-translate-y-0.5">
+            <a href="/analyzer" className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_10px_30px_-8px_rgba(37,99,235,0.7)] hover:bg-primary-dark transition-all hover:-translate-y-0.5">
               Analyze Resume Free <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </a>
             <a href="#how" className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-3.5 text-sm font-semibold text-foreground hover:bg-secondary transition-colors">
@@ -613,7 +613,7 @@ function Pricing() {
                 <span className="text-muted-foreground">/ forever</span>
               </div>
             </div>
-            <a href="#analyzer" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-dark transition-colors">Analyze Resume Free <ArrowRight className="size-4" /></a>
+            <a href="/analyzer" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-dark transition-colors">Analyze Resume Free <ArrowRight className="size-4" /></a>
           </div>
           <div className="relative mt-8 grid gap-3 sm:grid-cols-2">
             {items.map((i) => (
@@ -695,7 +695,7 @@ function FAQ() {
         <div>
           <Eyebrow>FAQ</Eyebrow>
           <h2 className="mt-4 text-4xl sm:text-5xl font-bold">Questions, answered.</h2>
-          <p className="mt-4 text-muted-foreground">Still unsure? <a href="#analyzer" className="text-primary font-semibold">Try it free →</a></p>
+          <p className="mt-4 text-muted-foreground">Still unsure? <a href="/analyzer" className="text-primary font-semibold">Try it free →</a></p>
         </div>
         <div className="divide-y divide-border border-y border-border">
           {faqs.map((f, i) => (
@@ -729,7 +729,7 @@ function FinalCTA() {
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }} className="relative">
           <h2 className="text-4xl sm:text-6xl font-bold tracking-tight">Stop sending resumes into the void.</h2>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-white/80">Optimize every application and dramatically increase your chances of getting shortlisted.</p>
-          <a href="#analyzer" className="mt-10 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-primary hover:bg-white/90 transition-colors">
+          <a href="/analyzer" className="mt-10 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-primary hover:bg-white/90 transition-colors">
             Analyze Resume Free <ArrowRight className="size-4" />
           </a>
         </motion.div>
