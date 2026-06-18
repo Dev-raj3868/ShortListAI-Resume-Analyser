@@ -722,7 +722,8 @@ function FaqAndCta() {
             ))}
           </div>
         </Reveal>
-        <Reveal delay={0.1} id="pricing">
+        <div id="pricing" />
+        <Reveal delay={0.1}>
           <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/[0.06] via-white to-white p-8 shadow-sm">
             <div className="absolute -top-10 -right-10 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
             <h3 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">Stop Sending Resumes<br />Into the Void.</h3>
