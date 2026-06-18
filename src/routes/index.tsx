@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useInView, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, Check, Upload, FileText, Sparkles, Target, Search,
   ShieldCheck, FileCheck2, MessageSquare, Wand2, Pencil, Award,
-  ChevronDown, Star, Play, X, Menu, Linkedin, Twitter, Github, Instagram, Youtube,
-  Users, BadgeCheck, Briefcase, Heart, ArrowUpRight, CheckCircle2, XCircle,
+  ChevronDown, Star, Play, CheckCircle2, XCircle, Users, BadgeCheck, Briefcase,
 } from "lucide-react";
-import logo from "@/assets/logo.png";
+import { SiteNavbar } from "@/components/SiteNavbar";
+import { SiteFooter } from "@/components/SiteFooter";
+import { EmailCaptureModal } from "@/components/EmailCaptureModal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
