@@ -1,10 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { motion, useInView, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, Check, Upload, FileText, Sparkles, Target, Search, TrendingUp,
-  ShieldCheck, Zap, FileCheck2, MessageSquare, Wand2, BarChart3, Eye,
-  Download, Copy, ChevronDown, Star, Play, X, Menu, Linkedin, Twitter, Github,
+  ArrowRight, Check, Upload, FileText, Sparkles, Target, Search,
+  ShieldCheck, FileCheck2, MessageSquare, Wand2, Pencil, Award,
+  ChevronDown, Star, Play, X, Menu, Linkedin, Twitter, Github, Instagram, Youtube,
+  Users, BadgeCheck, Briefcase, Heart, ArrowUpRight, CheckCircle2, XCircle,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
 
@@ -20,110 +21,139 @@ export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
-/* ---------- helpers ---------- */
-
+/* ---------- motion helpers ---------- */
+const ease = [0.22, 1, 0.36, 1] as [number, number, number, number];
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } },
 };
-
 const stagger = {
   hidden: {},
   show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
 };
 
-function Section({ id, className = "", children }: { id?: string; className?: string; children: React.ReactNode }) {
+function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
   return (
-    <section id={id} className={`py-24 sm:py-32 ${className}`}>
-      <div className="container-page">{children}</div>
-    </section>
-  );
-}
-
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
-      <span className="size-1.5 rounded-full bg-primary" /> {children}
-    </span>
+    <motion.div
+      ref={ref}
+      initial="hidden"
+      animate={inView ? "show" : "hidden"}
+      variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease, delay } } }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }
 
 function Counter({ to, suffix = "", duration = 1.6 }: { to: number; suffix?: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-50px" });
-  const [value, setValue] = useState(0);
+  const inView = useInView(ref, { once: true });
+  const [val, setVal] = useState(0);
   useEffect(() => {
     if (!inView) return;
-    let raf = 0;
     const start = performance.now();
+    let raf = 0;
     const tick = (t: number) => {
       const p = Math.min(1, (t - start) / (duration * 1000));
       const eased = 1 - Math.pow(1 - p, 3);
-      setValue(Math.round(to * eased));
+      setVal(Math.round(to * eased));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [inView, to, duration]);
-  return <span ref={ref}>{value.toLocaleString()}{suffix}</span>;
+  return <span ref={ref}>{val.toLocaleString()}{suffix}</span>;
 }
 
-/* ---------- nav ---------- */
+/* ---------- Circular progress ---------- */
+function Ring({ value, color = "#2563eb", size = 96, stroke = 8, label }: { value: number; color?: string; size?: number; stroke?: number; label?: string }) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const ref = useRef<SVGCircleElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(containerRef, { once: true });
+  return (
+    <div ref={containerRef} className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#E6EAF2" strokeWidth={stroke} fill="none" />
+        <motion.circle
+          ref={ref}
+          cx={size / 2} cy={size / 2} r={r}
+          stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round"
+          strokeDasharray={c}
+          initial={{ strokeDashoffset: c }}
+          animate={inView ? { strokeDashoffset: c - (c * value) / 100 } : {}}
+          transition={{ duration: 1.4, ease }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-xl font-bold tracking-tight" style={{ color }}>{value}{label === "%" ? "%" : ""}</span>
+        {label && label !== "%" && <span className="text-[10px] text-muted-foreground -mt-0.5">{label}</span>}
+      </div>
+    </div>
+  );
+}
 
-function Nav() {
-  const [scrolled, setScrolled] = useState(false);
+/* ============================================================
+   NAVBAR
+============================================================ */
+function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const links = [
-    ["Features", "#features"],
-    ["How It Works", "#how"],
-    ["Resume Analyzer", "#analyzer"],
-    ["Pricing", "#pricing"],
-    ["FAQ", "#faq"],
+    { href: "#features", label: "Features" },
+    { href: "#how", label: "How It Works" },
+    { href: "/analyzer", label: "Resume Analyzer" },
+    { href: "#pricing", label: "Pricing", badge: "Free Forever" },
+    { href: "#faq", label: "FAQ" },
   ];
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled ? "backdrop-blur-xl bg-white/75 border-b border-border" : "bg-transparent"
-      }`}
-    >
-      <div className="container-page flex h-16 items-center justify-between">
-        <a href="#" className="flex items-center gap-2">
-          <img src={logo} alt="ShortlistAI" width={32} height={32} className="size-8" />
-          <span className="font-display text-lg font-bold tracking-tight">
-            Shortlist<span className="text-primary">AI</span>
-          </span>
-        </a>
-        <nav className="hidden md:flex items-center gap-1">
-          {links.map(([l, h]) => (
-            <a key={l} href={h} className="rounded-full px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
-              {l} {l === "Pricing" && <span className="ml-1 text-[10px] font-bold text-primary">FREE</span>}
+    <header className={`sticky top-0 z-50 transition-all ${scrolled ? "bg-white/85 backdrop-blur-xl border-b border-border" : "bg-transparent"}`}>
+      <div className="container-page flex h-16 items-center justify-between md:h-20">
+        <Link to="/" className="flex items-center gap-2">
+          <img src={logo} alt="ShortlistAI" className="h-8 w-8" />
+          <span className="font-display text-lg font-bold tracking-tight">Shortlist<span className="text-primary">AI</span></span>
+        </Link>
+        <nav className="hidden lg:flex items-center gap-8">
+          {links.map(l => (
+            <a key={l.label} href={l.href} className="group relative text-sm font-medium text-foreground/70 hover:text-foreground transition-colors flex items-center gap-2">
+              {l.label}
+              {l.badge && <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">{l.badge}</span>}
             </a>
           ))}
         </nav>
-        <div className="hidden md:flex items-center gap-2">
-          <a href="/analyzer" className="group inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[0_6px_20px_-6px_rgba(37,99,235,0.6)] hover:bg-primary-dark transition-all hover:shadow-[0_10px_30px_-8px_rgba(37,99,235,0.7)]">
+        <div className="hidden lg:block">
+          <Link to="/analyzer" className="group inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_-8px_rgba(37,99,235,0.6)] hover:bg-primary-dark transition-all hover:-translate-y-0.5">
             Analyze Resume Free
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </a>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
-        <button className="md:hidden p-2" onClick={() => setOpen(!open)} aria-label="Menu">
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
+        <button onClick={() => setOpen(v => !v)} className="lg:hidden p-2 -mr-2" aria-label="Menu">
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="md:hidden overflow-hidden border-t border-border bg-white">
-            <div className="container-page py-4 flex flex-col gap-2">
-              {links.map(([l, h]) => (
-                <a key={l} href={h} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-secondary">{l}</a>
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="lg:hidden overflow-hidden border-t border-border bg-white">
+            <div className="container-page py-4 flex flex-col gap-1">
+              {links.map(l => (
+                <a key={l.label} href={l.href} onClick={() => setOpen(false)} className="py-2.5 text-sm font-medium text-foreground/80 flex items-center gap-2">
+                  {l.label}
+                  {l.badge && <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">{l.badge}</span>}
+                </a>
               ))}
-              <a href="/analyzer" className="mt-2 rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground">Analyze Resume Free</a>
+              <Link to="/analyzer" onClick={() => setOpen(false)} className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
+                Analyze Resume Free <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </motion.div>
         )}
@@ -132,668 +162,651 @@ function Nav() {
   );
 }
 
-/* ---------- hero ---------- */
-
+/* ============================================================
+   HERO
+============================================================ */
 function Hero() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y1 = useTransform(scrollYProgress, [0, 1], [0, -60]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, -30]);
   return (
-    <section ref={ref} className="relative overflow-hidden pt-36 pb-24 sm:pt-44 sm:pb-32">
-      <div className="absolute inset-0 -z-10" style={{ background: "var(--gradient-hero)" }} />
+    <section className="relative overflow-hidden">
       <div className="absolute inset-0 -z-10 grid-bg opacity-60" />
-      <div className="container-page">
-        <motion.div initial="hidden" animate="show" variants={stagger} className="mx-auto max-w-3xl text-center">
-          <motion.div variants={fadeUp}><Eyebrow>AI Resume Optimization · Free Forever</Eyebrow></motion.div>
-          <motion.h1 variants={fadeUp} className="mt-6 text-5xl sm:text-7xl font-bold tracking-tight">
-            Don't Just Apply.
-            <br />
-            <span className="bg-gradient-to-r from-primary to-primary-dark bg-clip-text text-transparent">Get Shortlisted.</span>
-          </motion.h1>
-          <motion.p variants={fadeUp} className="mt-6 text-lg sm:text-xl text-muted-foreground leading-relaxed">
-            Upload your resume and job description to discover ATS issues, missing keywords, recruiter concerns, and generate a tailored resume optimized for every application.
-          </motion.p>
-          <motion.div variants={fadeUp} className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="/analyzer" className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_10px_30px_-8px_rgba(37,99,235,0.7)] hover:bg-primary-dark transition-all hover:-translate-y-0.5">
-              Analyze Resume Free <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </a>
-            <a href="#how" className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-3.5 text-sm font-semibold text-foreground hover:bg-secondary transition-colors">
-              <Play className="size-4 text-primary" /> Watch Demo
-            </a>
-          </motion.div>
-          <motion.p variants={fadeUp} className="mt-5 text-xs text-muted-foreground">No login. No credit card. No catch.</motion.p>
-        </motion.div>
+      <div className="absolute inset-x-0 top-0 -z-10 h-[600px]" style={{ background: "radial-gradient(1100px 500px at 50% -10%, rgba(37,99,235,0.10), transparent 60%)" }} />
+      <div className="container-page pt-12 pb-20 md:pt-20 md:pb-28">
+        <div className="grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center">
+          {/* LEFT */}
+          <motion.div initial="hidden" animate="show" variants={stagger}>
+            <motion.div variants={fadeUp} className="inline-flex items-center gap-3 rounded-full border border-border bg-white px-3 py-1.5 shadow-sm">
+              <div className="flex -space-x-2">
+                {["#FCA5A5", "#FCD34D", "#86EFAC", "#93C5FD"].map((c, i) => (
+                  <div key={i} className="h-6 w-6 rounded-full border-2 border-white" style={{ background: c }} />
+                ))}
+              </div>
+              <span className="text-xs font-medium text-foreground/70">Trusted by 10,000+ Job Seekers</span>
+            </motion.div>
 
-        {/* hero visual */}
-        <div className="relative mx-auto mt-20 max-w-5xl">
-          <motion.div style={{ y: y1 }} className="relative">
-            <div className="soft-card overflow-hidden">
-              <div className="flex items-center gap-1.5 border-b border-border bg-surface px-4 py-3">
-                <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-                <span className="size-2.5 rounded-full bg-[#ffbd2e]" />
-                <span className="size-2.5 rounded-full bg-[#28c840]" />
-                <span className="ml-3 text-xs text-muted-foreground">shortlist.ai / analysis</span>
-              </div>
-              <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-3">
-                <DashCard label="ATS Score" value={89} suffix="/100" tone="primary" delay={0} />
-                <DashCard label="Keyword Match" value={92} suffix="%" tone="success" delay={0.1} />
-                <DashCard label="Recruiter Score" value={85} suffix="%" tone="primary" delay={0.2} />
-                <div className="md:col-span-3 rounded-2xl bg-surface p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm font-semibold">Resume Improvement</span>
-                    <span className="text-xs text-muted-foreground">Before → After</span>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <span className="text-2xl font-bold text-muted-foreground line-through">58</span>
-                    <div className="flex-1 h-2 rounded-full bg-border overflow-hidden">
-                      <motion.div initial={{ width: "58%" }} whileInView={{ width: "89%" }} viewport={{ once: true }} transition={{ duration: 1.4, ease: "easeOut", delay: 0.4 }} className="h-full bg-gradient-to-r from-primary to-primary-dark" />
-                    </div>
-                    <span className="text-2xl font-bold text-primary">89</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <motion.h1 variants={fadeUp} className="mt-6 font-display text-[2.5rem] leading-[1.05] sm:text-5xl md:text-6xl font-extrabold tracking-tight">
+              Don't Just Apply.
+              <br />
+              <span className="text-primary">Get Shortlisted.</span>
+            </motion.h1>
+
+            <motion.p variants={fadeUp} className="mt-6 max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed">
+              Upload your resume and job description to discover ATS issues, missing keywords, recruiter concerns, and generate a tailored resume optimized for every application.
+            </motion.p>
+
+            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap items-center gap-3">
+              <Link to="/analyzer" className="group inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_12px_32px_-10px_rgba(37,99,235,0.65)] hover:bg-primary-dark hover:-translate-y-0.5 transition-all">
+                Analyze Resume Free
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <a href="#how" className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-5 py-3.5 text-sm font-semibold text-foreground hover:bg-secondary transition-colors">
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><Play className="h-3 w-3 fill-current" /></span>
+                Watch Demo
+              </a>
+            </motion.div>
+
+            <motion.div variants={fadeUp} className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-foreground/70">
+              {["100% Free", "No Sign Up", "No Credit Card", "Instant Results"].map(t => (
+                <span key={t} className="inline-flex items-center gap-1.5">
+                  <span className="grid h-4 w-4 place-items-center rounded-full bg-emerald-500/15 text-emerald-600"><Check className="h-2.5 w-2.5" strokeWidth={3} /></span>
+                  {t}
+                </span>
+              ))}
+            </motion.div>
           </motion.div>
 
-          {/* floating cards */}
-          <motion.div style={{ y: y2 }} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6, duration: 0.7 }} className="absolute -left-4 sm:-left-12 top-24 hidden sm:block">
-            <FloatCard>
-              <div className="flex items-center gap-3">
-                <div className="size-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center"><Check className="size-4" /></div>
-                <div>
-                  <div className="text-xs text-muted-foreground">ATS Compatible</div>
-                  <div className="text-sm font-semibold">Passes 23 filters</div>
-                </div>
-              </div>
-            </FloatCard>
-          </motion.div>
-          <motion.div style={{ y: y1 }} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.8, duration: 0.7 }} className="absolute -right-4 sm:-right-12 bottom-12 hidden sm:block">
-            <FloatCard>
-              <div className="flex items-center gap-3">
-                <div className="size-9 rounded-full bg-blue-50 text-primary flex items-center justify-center"><Sparkles className="size-4" /></div>
-                <div>
-                  <div className="text-xs text-muted-foreground">12 keywords added</div>
-                  <div className="text-sm font-semibold">React · TypeScript · CI/CD…</div>
-                </div>
-              </div>
-            </FloatCard>
-          </motion.div>
+          {/* RIGHT — Dashboard mock */}
+          <HeroDashboard />
         </div>
       </div>
     </section>
   );
 }
 
-function DashCard({ label, value, suffix, tone, delay }: { label: string; value: number; suffix: string; tone: "primary" | "success"; delay: number }) {
+function HeroDashboard() {
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay, duration: 0.6 }} className="rounded-2xl border border-border bg-white p-5">
-      <div className="text-xs font-medium text-muted-foreground">{label}</div>
-      <div className={`mt-2 text-3xl font-bold ${tone === "primary" ? "text-primary" : "text-emerald-600"}`}>
-        <Counter to={value} suffix={suffix} />
+    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.2 }} className="relative">
+      {/* Floating badge — Likely Shortlisted */}
+      <motion.div
+        initial={{ opacity: 0, x: 30, y: -10 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ duration: 0.7, ease, delay: 0.8 }}
+        className="absolute -top-4 right-2 md:-right-6 z-20 soft-card px-4 py-3 flex items-center gap-3"
+      >
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-500/15 text-emerald-600">
+          <CheckCircle2 className="h-5 w-5" />
+        </span>
+        <div>
+          <div className="text-sm font-semibold">Likely Shortlisted</div>
+          <div className="text-[11px] text-muted-foreground">High Probability</div>
+        </div>
+      </motion.div>
+
+      <div className="soft-card overflow-hidden bg-white p-4 md:p-5">
+        <div className="grid grid-cols-[100px_1fr] gap-4">
+          {/* sidebar */}
+          <div className="rounded-xl bg-secondary p-2 flex flex-col gap-1">
+            {[
+              { i: <FileCheck2 className="h-4 w-4" />, l: "Overview", active: true },
+              { i: <Search className="h-4 w-4" />, l: "Analysis" },
+              { i: <Pencil className="h-4 w-4" />, l: "Cover Letter" },
+              { i: <MessageSquare className="h-4 w-4" />, l: "Interview Prep" },
+            ].map((t, i) => (
+              <div key={i} className={`flex flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-[10px] font-medium ${t.active ? "bg-white text-primary shadow-sm" : "text-muted-foreground"}`}>
+                {t.i}
+                <span className="leading-tight text-center">{t.l}</span>
+              </div>
+            ))}
+          </div>
+          {/* main */}
+          <div className="space-y-4">
+            <div>
+              <div className="text-[15px] font-semibold">Analysis Overview</div>
+              <div className="text-[11px] text-muted-foreground">Great! Your resume has a high shortlist potential.</div>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { label: "ATS Score", value: 89, suffix: "/100", color: "#10b981" },
+                { label: "Keyword Match", value: 92, suffix: "%", color: "#10b981" },
+                { label: "Recruiter Score", value: 85, suffix: "/100", color: "#2563eb" },
+              ].map((s, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 + i * 0.12, duration: 0.5, ease }}
+                  className="rounded-xl border border-border bg-white p-3 text-center"
+                >
+                  <div className="text-[10px] font-medium text-muted-foreground mb-2">{s.label}</div>
+                  <div className="flex justify-center">
+                    <RingMini value={s.value} color={s.color} suffix={s.suffix} />
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+            <div className="rounded-xl border border-border bg-white p-4">
+              <div className="text-[12px] font-semibold mb-3">Resume Improvement</div>
+              <div className="flex items-center gap-4">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-muted-foreground">58</div>
+                  <div className="text-[10px] text-muted-foreground">Before</div>
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                <div className="text-center rounded-lg bg-emerald-50 px-3 py-1.5">
+                  <div className="text-2xl font-bold text-emerald-600"><Counter to={89} /></div>
+                  <div className="text-[10px] text-emerald-700">After</div>
+                </div>
+                <div className="ml-auto flex-1 h-12 relative">
+                  <svg viewBox="0 0 200 50" className="w-full h-full">
+                    <defs>
+                      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#2563eb" stopOpacity="0.3" />
+                        <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <motion.path
+                      initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.5, delay: 0.8, ease }}
+                      d="M0,40 L30,35 L60,38 L90,28 L120,22 L150,15 L180,10 L200,5"
+                      fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round"
+                    />
+                    <path d="M0,40 L30,35 L60,38 L90,28 L120,22 L150,15 L180,10 L200,5 L200,50 L0,50 Z" fill="url(#g1)" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div className="mt-3 h-1.5 rounded-full bg-border overflow-hidden">
-        <motion.div initial={{ width: 0 }} whileInView={{ width: `${value}%` }} viewport={{ once: true }} transition={{ delay: delay + 0.3, duration: 1.2, ease: "easeOut" }} className={`h-full ${tone === "primary" ? "bg-primary" : "bg-emerald-500"}`} />
-      </div>
+
+      {/* Floating bottom badge — Missing Keywords */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease, delay: 1 }}
+        className="absolute -bottom-6 right-4 md:-right-4 z-20 soft-card px-4 py-3"
+      >
+        <div className="flex items-center gap-2 text-[11px] font-medium text-primary">
+          <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> Missing Keywords
+        </div>
+        <div className="mt-0.5 text-2xl font-bold">12</div>
+        <div className="text-[10px] text-muted-foreground">Important keywords</div>
+      </motion.div>
     </motion.div>
   );
 }
 
-function FloatCard({ children }: { children: React.ReactNode }) {
+function RingMini({ value, color, suffix }: { value: number; color: string; suffix: string }) {
+  const size = 64, stroke = 6;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true });
   return (
-    <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }} className="rounded-2xl border border-border bg-white/90 backdrop-blur-xl px-4 py-3 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.2)]">
-      {children}
-    </motion.div>
+    <div ref={ref} className="relative" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#E6EAF2" strokeWidth={stroke} fill="none" />
+        <motion.circle
+          cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round"
+          strokeDasharray={c}
+          initial={{ strokeDashoffset: c }}
+          animate={inView ? { strokeDashoffset: c - (c * value) / 100 } : {}}
+          transition={{ duration: 1.4, ease, delay: 0.4 }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-sm font-bold" style={{ color }}>{value}<span className="text-[9px] text-muted-foreground">{suffix}</span></span>
+      </div>
+    </div>
   );
 }
 
-/* ---------- trust ---------- */
-
-function Trust() {
-  const items: [string, number, string][] = [
-    ["Resumes Analyzed", 10000, "+"],
-    ["ATS Compatibility", 95, "%"],
-    ["Job Roles Supported", 500, "+"],
-    ["User Rating", 49, ""], // shown as 4.9
+/* ============================================================
+   STATS STRIP
+============================================================ */
+function Stats() {
+  const items = [
+    { icon: <Users className="h-5 w-5" />, value: 10000, suffix: "+", label: "Resumes Analyzed", color: "#2563eb", bg: "bg-blue-50" },
+    { icon: <BadgeCheck className="h-5 w-5" />, value: 95, suffix: "%", label: "ATS Compatibility", color: "#10b981", bg: "bg-emerald-50" },
+    { icon: <Briefcase className="h-5 w-5" />, value: 500, suffix: "+", label: "Job Roles Supported", color: "#8b5cf6", bg: "bg-violet-50" },
+    { icon: <Star className="h-5 w-5" />, value: 4.9, suffix: "/5", label: "User Rating", color: "#f59e0b", bg: "bg-amber-50", decimal: true },
   ];
   return (
-    <section className="border-y border-border bg-surface">
-      <div className="container-page py-12">
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-          {items.map(([label, num, suf], i) => (
-            <motion.div key={label} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="text-center">
-              <div className="text-3xl sm:text-4xl font-bold tracking-tight">
-                {label === "User Rating" ? <>4.9<span className="text-muted-foreground">/5</span></> : <Counter to={num} suffix={suf} />}
+    <section className="container-page">
+      <Reveal className="rounded-2xl border border-border bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_50px_-30px_rgba(15,23,42,0.18)] px-6 py-7 md:px-10 md:py-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {items.map((s, i) => (
+            <div key={i} className="flex items-center gap-4">
+              <div className={`grid h-12 w-12 place-items-center rounded-xl ${s.bg}`} style={{ color: s.color }}>{s.icon}</div>
+              <div>
+                <div className="text-2xl font-extrabold tracking-tight">
+                  {s.decimal ? "4.9" : <Counter to={s.value} />}{s.suffix}
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">{s.label}</div>
               </div>
-              <div className="mt-1 text-sm text-muted-foreground">{label}</div>
-            </motion.div>
+            </div>
           ))}
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
 
-/* ---------- how it works ---------- */
-
-const steps = [
-  { icon: Upload, title: "Upload Resume", desc: "Drop your PDF or DOCX. We parse formatting, structure, and content in seconds." },
-  { icon: FileText, title: "Paste Job Description", desc: "Our smart JD parser extracts required skills, keywords, and recruiter signals." },
-  { icon: Sparkles, title: "AI Analysis", desc: "ATS score, missing keywords, weak bullets, and formatting issues — all surfaced clearly." },
-  { icon: Wand2, title: "Generate Optimized Resume", desc: "An ATS-friendly resume tailored to the exact role, ready to download." },
-];
-
+/* ============================================================
+   HOW IT WORKS
+============================================================ */
 function HowItWorks() {
+  const steps = [
+    { n: 1, icon: <Upload className="h-6 w-6" />, title: "Upload Resume", desc: "Upload your current resume in PDF or DOCX format.", mock: <UploadMock /> },
+    { n: 2, icon: <FileText className="h-6 w-6" />, title: "Paste Job Description", desc: "Paste the job description for the role you're applying to.", mock: <JDMock /> },
+    { n: 3, icon: <Sparkles className="h-6 w-6" />, title: "AI Analysis", desc: "Our AI analyzes your resume and job description deeply.", mock: <AnalysisMock /> },
+    { n: 4, icon: <Award className="h-6 w-6" />, title: "Get Optimized Resume", desc: "Download your ATS-optimized resume and get shortlisted.", mock: <OptimizedMock /> },
+  ];
   return (
-    <Section id="how">
-      <div className="max-w-2xl"><Eyebrow>How It Works</Eyebrow>
-        <h2 className="mt-4 text-4xl sm:text-5xl font-bold">From upload to shortlisted in four steps.</h2>
-        <p className="mt-4 text-lg text-muted-foreground">Built to feel as effortless as drag, drop, done.</p>
-      </div>
-      <div className="relative mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <div className="absolute top-8 left-0 right-0 hidden lg:block h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-        {steps.map((s, i) => (
-          <motion.div key={s.title} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ delay: i * 0.1, duration: 0.6 }} className="relative soft-card p-6 hover:-translate-y-1 transition-transform">
+    <section id="how" className="container-page py-20 md:py-28">
+      <Reveal className="text-center max-w-2xl mx-auto">
+        <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight">
+          How <span className="text-primary">ShortlistAI</span> Works
+        </h2>
+        <p className="mt-4 text-muted-foreground">Get your ATS-optimized resume in 4 simple steps</p>
+      </Reveal>
+      <motion.div initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }} variants={stagger} className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {steps.map((s) => (
+          <motion.div key={s.n} variants={fadeUp} whileHover={{ y: -6 }} className="group relative rounded-2xl border border-border bg-white p-6 shadow-sm hover:shadow-[0_20px_40px_-20px_rgba(37,99,235,0.25)] transition-all">
             <div className="flex items-center gap-3">
-              <div className="size-12 rounded-2xl bg-accent text-primary flex items-center justify-center">
-                <s.icon className="size-5" />
-              </div>
-              <span className="text-xs font-bold text-muted-foreground">STEP {i + 1}</span>
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-secondary text-xs font-bold text-muted-foreground">{s.n}</span>
             </div>
-            <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
+            <h3 className="mt-4 font-display text-lg font-bold">{s.title}</h3>
             <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
-          </motion.div>
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-/* ---------- features ---------- */
-
-const features = [
-  { icon: Target, title: "ATS Score Analysis", desc: "See exactly how applicant tracking systems read your resume." },
-  { icon: Search, title: "Keyword Gap Detection", desc: "Identify the missing keywords that recruiters and ATS look for." },
-  { icon: Eye, title: "Recruiter Simulation", desc: "Get a 6-second recruiter scan verdict on your resume." },
-  { icon: ShieldCheck, title: "Vulnerability Report", desc: "Spot formatting traps, weak bullets, and red flags before submitting." },
-  { icon: Wand2, title: "Resume Rewriter", desc: "AI rewrites sections to match the role while keeping your voice." },
-  { icon: TrendingUp, title: "Achievement Bullet Generator", desc: "Turn responsibilities into measurable, recruiter-ready outcomes." },
-  { icon: MessageSquare, title: "Cover Letter Generator", desc: "Tailored cover letters that complement your optimized resume." },
-  { icon: Zap, title: "Interview Questions", desc: "Predicted questions for the exact role you're applying to." },
-];
-
-function Features() {
-  return (
-    <Section id="features" className="bg-surface">
-      <div className="max-w-2xl">
-        <Eyebrow>Features</Eyebrow>
-        <h2 className="mt-4 text-4xl sm:text-5xl font-bold">Everything you need to beat the bots — and impress the humans.</h2>
-      </div>
-      <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-50px" }} className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {features.map((f) => (
-          <motion.div key={f.title} variants={fadeUp} className="group soft-card p-6 hover:-translate-y-1 hover:shadow-[0_20px_50px_-20px_rgba(37,99,235,0.25)] hover:border-primary/30 transition-all">
-            <div className="size-11 rounded-xl bg-accent text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-              <f.icon className="size-5" />
-            </div>
-            <h3 className="mt-5 text-base font-semibold">{f.title}</h3>
-            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
+            <div className="mt-5">{s.mock}</div>
           </motion.div>
         ))}
       </motion.div>
-    </Section>
+    </section>
   );
 }
 
-/* ---------- analyzer dashboard ---------- */
-
-function Analyzer() {
+function UploadMock() {
   return (
-    <Section id="analyzer">
-      <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-        <div>
-          <Eyebrow>Detailed Analysis</Eyebrow>
-          <h2 className="mt-4 text-4xl sm:text-5xl font-bold">Your resume, x-rayed.</h2>
-          <p className="mt-4 text-lg text-muted-foreground">A single dashboard that shows everything a recruiter and ATS notice — with clear, fixable insights.</p>
-          <ul className="mt-8 space-y-3">
-            {["ATS Score & compatibility report", "Keyword match with the job description", "Missing skills & recruiter decision", "Resume weaknesses with before/after"].map((t) => (
-              <li key={t} className="flex items-start gap-3">
-                <span className="mt-0.5 size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center"><Check className="size-3" /></span>
-                <span className="text-sm">{t}</span>
+    <div className="rounded-xl border-2 border-dashed border-border bg-secondary/50 py-8 flex flex-col items-center justify-center gap-2">
+      <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
+        <Upload className="h-5 w-5" />
+      </div>
+      <div className="text-xs font-semibold">Upload your resume</div>
+      <div className="text-[10px] text-muted-foreground">PDF, DOCX up to 10MB</div>
+    </div>
+  );
+}
+function JDMock() {
+  return (
+    <div className="rounded-xl border border-border bg-secondary/40 p-3">
+      <div className="text-[10px] font-semibold text-muted-foreground mb-2">Job Description</div>
+      <div className="space-y-1.5">
+        {[90, 75, 85, 60].map((w, i) => <div key={i} className="h-1.5 rounded-full bg-border" style={{ width: `${w}%` }} />)}
+      </div>
+    </div>
+  );
+}
+function AnalysisMock() {
+  return (
+    <div className="space-y-2">
+      {["ATS Score", "Missing Keywords", "Weak Bullets", "Formatting Issues"].map((t, i) => (
+        <motion.div key={t} initial={{ opacity: 0, x: -8 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="flex items-center gap-2 text-xs">
+          <CheckCircle2 className="h-4 w-4 text-primary" /> {t}
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+function OptimizedMock() {
+  return (
+    <div className="relative rounded-xl border border-border bg-secondary/40 p-3 h-[120px] flex items-center justify-center">
+      <FileText className="h-12 w-12 text-primary/40" />
+      <div className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
+        <ArrowRight className="h-4 w-4 rotate-90" />
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   FEATURES GRID
+============================================================ */
+function Features() {
+  const features = [
+    { icon: <Target className="h-6 w-6" />, title: "ATS Score Analysis", desc: "Get detailed ATS score with breakdown and suggestions.", visual: <Ring value={89} color="#10b981" size={72} stroke={6} /> },
+    { icon: <Search className="h-6 w-6" />, title: "Keyword Gap Detection", desc: "Find missing keywords and improve your match rate.", visual: <IconCircle><Search className="h-7 w-7 text-primary" /></IconCircle> },
+    { icon: <Users className="h-6 w-6" />, title: "Recruiter Simulation", desc: "See your resume through a recruiter's eyes.", visual: <IconCircle><Users className="h-7 w-7 text-primary" /></IconCircle> },
+    { icon: <ShieldCheck className="h-6 w-6" />, title: "Resume Vulnerability Report", desc: "Identify weaknesses holding you back.", visual: <IconCircle><ShieldCheck className="h-7 w-7 text-primary" /></IconCircle> },
+    { icon: <Wand2 className="h-6 w-6" />, title: "Resume Rewriter", desc: "AI rewrites your content to be clear and impactful.", visual: <IconCircle><Pencil className="h-7 w-7 text-primary" /></IconCircle> },
+    { icon: <Target className="h-6 w-6" />, title: "Achievement Bullets", desc: "Convert your tasks into powerful achievement statements.", visual: <IconCircle><Target className="h-7 w-7 text-primary" /></IconCircle> },
+    { icon: <FileText className="h-6 w-6" />, title: "Cover Letter Generator", desc: "Generate personalized cover letters in seconds.", visual: <IconCircle><FileText className="h-7 w-7 text-primary" /></IconCircle> },
+    { icon: <MessageSquare className="h-6 w-6" />, title: "Interview Questions", desc: "Get role-specific interview questions and answers.", visual: <IconCircle><MessageSquare className="h-7 w-7 text-primary" /></IconCircle> },
+  ];
+  return (
+    <section id="features" className="container-page py-20 md:py-28">
+      <Reveal className="text-center max-w-2xl mx-auto">
+        <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight">
+          Powerful <span className="text-primary">Features</span> to Get You Shortlisted
+        </h2>
+      </Reveal>
+      <motion.div initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }} variants={stagger} className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {features.map((f, i) => (
+          <motion.div key={i} variants={fadeUp} whileHover={{ y: -6 }} className="rounded-2xl border border-border bg-white p-6 text-center shadow-sm hover:shadow-[0_20px_40px_-20px_rgba(37,99,235,0.25)] hover:border-primary/30 transition-all">
+            <h3 className="font-display text-base font-bold">{f.title}</h3>
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed min-h-[3rem]">{f.desc}</p>
+            <div className="mt-6 flex justify-center">{f.visual}</div>
+          </motion.div>
+        ))}
+      </motion.div>
+    </section>
+  );
+}
+function IconCircle({ children }: { children: React.ReactNode }) {
+  return <div className="grid h-16 w-16 place-items-center rounded-full bg-primary/10">{children}</div>;
+}
+
+/* ============================================================
+   DETAILED ANALYSIS
+============================================================ */
+function DetailedAnalysis() {
+  const [tab, setTab] = useState("Overview");
+  const tabs = ["Overview", "Keywords", "Skills", "Recruiter View", "Improvements", "Comparison"];
+  return (
+    <section className="container-page py-20 md:py-28">
+      <div className="grid lg:grid-cols-[0.85fr_1.15fr] gap-12 lg:gap-16 items-center">
+        <Reveal>
+          <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight leading-[1.1]">
+            Detailed Analysis.<br />Actionable Insights.
+          </h2>
+          <p className="mt-5 text-muted-foreground leading-relaxed">
+            We don't just give you a score. We give you a complete roadmap to improve your resume and increase your chances of getting shortlisted.
+          </p>
+          <ul className="mt-6 space-y-3">
+            {["In-depth ATS and keyword analysis", "Recruiter insights and recommendations", "Before vs After comparison", "Actionable improvement tips"].map(t => (
+              <li key={t} className="flex items-center gap-3 text-sm">
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-primary/10 text-primary"><Check className="h-3 w-3" strokeWidth={3} /></span>
+                {t}
               </li>
             ))}
           </ul>
-        </div>
+          <Link to="/analyzer" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[0_12px_32px_-10px_rgba(37,99,235,0.65)] hover:bg-primary-dark hover:-translate-y-0.5 transition-all">
+            Analyze My Resume Free <ArrowRight className="h-4 w-4" />
+          </Link>
+        </Reveal>
 
-        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }} className="soft-card p-6 sm:p-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-xs text-muted-foreground">Analyzing · Senior Product Designer</div>
-              <div className="text-lg font-semibold">Overall ATS Score</div>
+        <Reveal delay={0.1}>
+          <div className="soft-card overflow-hidden">
+            <div className="flex overflow-x-auto border-b border-border bg-secondary/40 px-2">
+              {tabs.map(t => (
+                <button key={t} onClick={() => setTab(t)} className={`relative whitespace-nowrap px-3 md:px-4 py-3 text-xs font-medium transition-colors ${tab === t ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
+                  {t}
+                  {tab === t && <motion.span layoutId="tab-underline" className="absolute inset-x-2 bottom-0 h-0.5 bg-primary rounded-full" />}
+                </button>
+              ))}
             </div>
-            <div className="text-4xl font-bold text-primary"><Counter to={89} suffix="" /></div>
-          </div>
-          <div className="mt-6 grid gap-3">
-            <Bar label="Keyword Match" value={92} />
-            <Bar label="Formatting" value={96} />
-            <Bar label="Experience Relevance" value={84} />
-            <Bar label="Quantifiable Impact" value={78} />
-          </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl bg-surface p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Search className="size-3.5" /> MISSING SKILLS</div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {["Figma", "Design Systems", "A/B Testing", "SQL"].map((s) => (
-                  <span key={s} className="rounded-full bg-white border border-border px-2.5 py-1 text-xs font-medium">{s}</span>
-                ))}
+            <div className="p-5 md:p-6 space-y-5">
+              <div className="grid grid-cols-3 gap-3">
+                <ScoreCard label="ATS Score" value="89/100" big color="#10b981" sub="Your resume is well-optimized for ATS systems." ring={<Ring value={89} size={68} stroke={6} color="#10b981" />} />
+                <ScoreCard label="Keyword Match" value="92%" color="#10b981" sub="Your resume matches most of the important keywords." accent="Excellent Match" ring={<Ring value={92} size={68} stroke={6} color="#10b981" />} />
+                <ScoreCard label="Shortlist Probability" value="High" color="#2563eb" sub="You have a high chance of getting shortlisted." accent="Great Chance" ring={<IconCircle><Award className="h-7 w-7 text-primary" /></IconCircle>} />
+              </div>
+              <div className="rounded-xl border border-border bg-white p-4">
+                <div className="text-sm font-semibold mb-3">Keyword Analysis</div>
+                <div className="grid sm:grid-cols-3 gap-4 text-xs">
+                  <KwCol title="Matched Keywords (32)" color="emerald" items={["React.js", "Next.js", "JavaScript", "TypeScript", "HTML", "CSS"]} more="+26 more" />
+                  <KwCol title="Missing Keywords (12)" color="red" items={["AWS", "Docker", "CI/CD", "Kubernetes", "GraphQL", "Jest"]} more="+06 more" />
+                  <KwCol title="Weak Keywords (7)" color="amber" items={["Leadership", "Communication", "Problem Solving", "Agile", "Testing"]} more="+0 more" />
+                </div>
               </div>
             </div>
-            <div className="rounded-xl bg-accent p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-primary-dark"><Eye className="size-3.5" /> RECRUITER DECISION</div>
-              <div className="mt-2 text-sm font-semibold text-foreground">Likely Shortlisted</div>
-              <div className="text-xs text-muted-foreground">Strong match on 7/8 must-haves.</div>
-            </div>
           </div>
-        </motion.div>
+        </Reveal>
       </div>
-    </Section>
+    </section>
   );
 }
 
-function Bar({ label, value }: { label: string; value: number }) {
+function ScoreCard({ label, value, sub, ring, accent }: { label: string; value: string; big?: boolean; color?: string; sub: string; ring: React.ReactNode; accent?: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-white p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <div className="text-[10px] font-medium text-muted-foreground">{label}</div>
+          <div className="mt-1 text-xl font-extrabold text-emerald-600">{value}</div>
+          {accent && <div className="text-[10px] font-medium text-emerald-600 mt-0.5">{accent}</div>}
+        </div>
+        <div>{ring}</div>
+      </div>
+      <p className="mt-3 text-[10px] text-muted-foreground leading-relaxed">{sub}</p>
+    </div>
+  );
+}
+function KwCol({ title, color, items, more }: { title: string; color: "emerald" | "red" | "amber"; items: string[]; more: string }) {
+  const dot = color === "emerald" ? "bg-emerald-500" : color === "red" ? "bg-red-500" : "bg-amber-500";
   return (
     <div>
-      <div className="flex justify-between text-xs mb-1.5"><span className="text-muted-foreground">{label}</span><span className="font-semibold">{value}%</span></div>
-      <div className="h-2 rounded-full bg-border overflow-hidden">
-        <motion.div initial={{ width: 0 }} whileInView={{ width: `${value}%` }} viewport={{ once: true }} transition={{ duration: 1.2, ease: "easeOut" }} className="h-full bg-gradient-to-r from-primary to-primary-dark" />
-      </div>
+      <div className="font-semibold text-[11px] mb-2">{title}</div>
+      <ul className="space-y-1.5">
+        {items.map(k => (
+          <li key={k} className="flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${dot}`} />{k}</li>
+        ))}
+      </ul>
+      <div className="mt-2 text-[10px] text-muted-foreground">{more}</div>
     </div>
   );
 }
 
-/* ---------- before/after slider ---------- */
-
-function BeforeAfter() {
-  const [pos, setPos] = useState(50);
-  const ref = useRef<HTMLDivElement>(null);
+/* ============================================================
+   BEFORE / AFTER COMPARISON
+============================================================ */
+function Compare() {
   return (
-    <Section className="bg-surface">
-      <div className="max-w-2xl">
-        <Eyebrow>Before / After</Eyebrow>
-        <h2 className="mt-4 text-4xl sm:text-5xl font-bold">See the upgrade. Drag to compare.</h2>
-        <p className="mt-4 text-lg text-muted-foreground">Same candidate. Same role. A radically different shortlist outcome.</p>
-      </div>
-      <div ref={ref} className="relative mt-12 aspect-[16/9] w-full overflow-hidden rounded-3xl border border-border bg-white select-none" onMouseMove={(e) => {
-        const r = ref.current!.getBoundingClientRect();
-        setPos(Math.max(4, Math.min(96, ((e.clientX - r.left) / r.width) * 100)));
-      }} onTouchMove={(e) => {
-        const r = ref.current!.getBoundingClientRect();
-        const t = e.touches[0];
-        setPos(Math.max(4, Math.min(96, ((t.clientX - r.left) / r.width) * 100)));
-      }}>
-        <ResumeMock variant="before" />
-        <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 0 0 ${pos}%)` }}>
-          <ResumeMock variant="after" />
-        </div>
-        <div className="absolute inset-y-0 w-0.5 bg-primary shadow-[0_0_0_4px_rgba(37,99,235,0.15)]" style={{ left: `${pos}%` }}>
-          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 size-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg">
-            <ArrowRight className="size-4" />
-          </div>
-        </div>
-        <Badge className="left-6 top-6">Before · ATS 58</Badge>
-        <Badge className="right-6 top-6 bg-primary text-primary-foreground border-primary">After · ATS 89</Badge>
-      </div>
-    </Section>
-  );
-}
-
-function Badge({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <span className={`absolute z-10 rounded-full border border-border bg-white px-3 py-1 text-xs font-semibold ${className}`}>{children}</span>;
-}
-
-function ResumeMock({ variant }: { variant: "before" | "after" }) {
-  const isAfter = variant === "after";
-  return (
-    <div className={`h-full w-full p-8 sm:p-12 ${isAfter ? "bg-white" : "bg-[#fdfdfb]"}`}>
-      <div className="mx-auto max-w-2xl">
-        <div className={`text-2xl font-bold ${isAfter ? "text-foreground" : "text-foreground/80"}`}>Alex Morgan</div>
-        <div className={`text-sm ${isAfter ? "text-primary font-semibold" : "text-muted-foreground"}`}>{isAfter ? "Senior Product Designer · Design Systems · Figma" : "Designer"}</div>
-        <div className="mt-6 space-y-3">
-          {(isAfter
-            ? ["Led redesign of checkout, lifting conversion +18% across 4M users.", "Built a 120-component design system adopted by 9 squads.", "Ran 30+ A/B tests; framework cut release cycle by 35%."]
-            : ["Worked on the checkout page redesign.", "Created design components for the team.", "Helped with user testing and research tasks."]
-          ).map((t, i) => (
-            <div key={i} className="flex gap-2 text-sm">
-              <span className={isAfter ? "text-primary" : "text-muted-foreground"}>▸</span>
-              <span className={isAfter ? "text-foreground" : "text-muted-foreground"}>{t}</span>
+    <section className="container-page pb-20 md:pb-28">
+      <div className="grid lg:grid-cols-[0.6fr_1.4fr] gap-10 lg:gap-12 items-center">
+        <Reveal>
+          <h2 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight">See the Difference</h2>
+          <p className="mt-3 text-muted-foreground">Before vs After Optimization</p>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <div className="grid md:grid-cols-[1fr_auto_1fr] items-stretch gap-4">
+            <CompareCard title="Before Optimization" score="58/100" tone="bad" bullets={[
+              "Missing important keywords",
+              "Weak and generic content",
+              "No achievement metrics",
+              "Low match with job description",
+            ]} />
+            <div className="flex md:flex-col items-center justify-center">
+              <div className="grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground font-bold shadow-[0_10px_24px_-8px_rgba(37,99,235,0.6)]">VS</div>
             </div>
-          ))}
-        </div>
-        <div className="mt-6 flex flex-wrap gap-1.5">
-          {(isAfter ? ["Figma", "Design Systems", "A/B Testing", "SQL", "Prototyping"] : ["Photoshop", "Sketch"]).map((s) => (
-            <span key={s} className={`rounded-full px-2.5 py-1 text-xs ${isAfter ? "bg-accent text-primary-dark font-semibold" : "bg-secondary text-muted-foreground"}`}>{s}</span>
-          ))}
-        </div>
+            <CompareCard title="After Optimization" score="89/100" tone="good" bullets={[
+              "All important keywords included",
+              "Strong and targeted content",
+              "Achievement metrics added",
+              "High match with job description",
+            ]} />
+          </div>
+        </Reveal>
       </div>
-    </div>
+    </section>
   );
 }
-
-/* ---------- recruiter view ---------- */
-
-function RecruiterView() {
-  return (
-    <Section>
-      <div className="text-center max-w-3xl mx-auto">
-        <Eyebrow>Recruiter View</Eyebrow>
-        <h2 className="mt-4 text-4xl sm:text-5xl font-bold">See your resume through a recruiter's eyes.</h2>
-        <p className="mt-4 text-lg text-muted-foreground">We simulate the 6-second scan so you know what stands out — and what gets cut.</p>
-      </div>
-      <div className="mt-14 grid gap-6 md:grid-cols-2">
-        <Verdict
-          tone="bad"
-          title="Needs Improvement"
-          score="48"
-          notes={["No quantifiable impact in top 3 bullets", "Missing 6 required keywords", "Buried experience below skills section"]}
-        />
-        <Verdict
-          tone="good"
-          title="Likely Shortlisted"
-          score="89"
-          notes={["Outcomes quantified with %, $, and scale", "Matches 7/8 must-have keywords", "Recruiter-friendly structure & hierarchy"]}
-        />
-      </div>
-    </Section>
-  );
-}
-
-function Verdict({ tone, title, score, notes }: { tone: "good" | "bad"; title: string; score: string; notes: string[] }) {
+function CompareCard({ title, score, tone, bullets }: { title: string; score: string; tone: "good" | "bad"; bullets: string[] }) {
   const good = tone === "good";
   return (
-    <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className={`soft-card p-8 ${good ? "border-primary/40 bg-gradient-to-br from-accent to-white" : ""}`}>
-      <div className="flex items-center justify-between">
-        <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${good ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
-          {good ? <Check className="size-3.5" /> : <X className="size-3.5" />} {title}
-        </span>
-        <span className={`text-3xl font-bold ${good ? "text-primary" : "text-muted-foreground"}`}>{score}</span>
+    <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+      <div className="text-sm font-semibold">{title}</div>
+      <div className="mt-2 flex items-baseline gap-2">
+        <span className="text-xs text-muted-foreground">ATS Score</span>
+        <span className={`text-2xl font-extrabold ${good ? "text-emerald-600" : "text-red-500"}`}>{score}</span>
       </div>
-      <ul className="mt-6 space-y-3">
-        {notes.map((n) => (
-          <li key={n} className="flex items-start gap-2 text-sm">
-            <span className={`mt-0.5 size-1.5 rounded-full ${good ? "bg-primary" : "bg-muted-foreground"}`} />
-            {n}
+      <div className={`text-[10px] mt-1 ${good ? "text-emerald-600" : "text-red-500"}`}>{good ? "Great Score" : "Poor Score"}</div>
+      <ul className="mt-4 space-y-2">
+        {bullets.map(b => (
+          <li key={b} className="flex items-start gap-2 text-xs">
+            {good ? <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" /> : <XCircle className="h-4 w-4 text-red-500 shrink-0 mt-0.5" />}
+            <span>{b}</span>
           </li>
         ))}
       </ul>
-    </motion.div>
-  );
-}
-
-/* ---------- generator ---------- */
-
-function Generator() {
-  return (
-    <Section className="bg-surface">
-      <div className="max-w-2xl">
-        <Eyebrow>Resume Generator</Eyebrow>
-        <h2 className="mt-4 text-4xl sm:text-5xl font-bold">An editor that ships interview-ready resumes.</h2>
-      </div>
-      <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
-        <div className="soft-card p-6">
-          <div className="text-sm font-semibold">Editor</div>
-          <div className="mt-4 space-y-3 text-sm">
-            <Field label="Headline" value="Senior Product Designer" />
-            <Field label="Summary" value="Designer with 7+ years shipping high-impact B2B SaaS." multiline />
-            <Field label="Keywords" value="Figma · Design Systems · A/B Testing" />
-          </div>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Btn icon={Download}>Download PDF</Btn>
-            <Btn icon={Download} variant="outline">DOCX</Btn>
-            <Btn icon={Copy} variant="outline">Copy</Btn>
-          </div>
-        </div>
-        <div className="soft-card p-0 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-border bg-white px-5 py-3">
-            <div className="text-xs text-muted-foreground">Live Preview · alex-morgan-resume.pdf</div>
-            <FileCheck2 className="size-4 text-primary" />
-          </div>
-          <div className="aspect-[8.5/11] bg-white">
-            <ResumeMock variant="after" />
-          </div>
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-function Field({ label, value, multiline }: { label: string; value: string; multiline?: boolean }) {
-  return (
-    <div>
-      <div className="text-xs font-medium text-muted-foreground mb-1.5">{label}</div>
-      <div className={`rounded-xl border border-border bg-white px-3 py-2.5 text-sm ${multiline ? "min-h-16" : ""}`}>{value}</div>
     </div>
   );
 }
 
-function Btn({ icon: Icon, children, variant = "primary" }: { icon: React.ElementType; children: React.ReactNode; variant?: "primary" | "outline" }) {
-  return (
-    <button className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${variant === "primary" ? "bg-primary text-primary-foreground hover:bg-primary-dark" : "border border-border bg-white hover:bg-secondary"}`}>
-      <Icon className="size-4" /> {children}
-    </button>
-  );
-}
-
-/* ---------- pricing / free forever ---------- */
-
-function Pricing() {
-  const items = [
-    "Unlimited Resume Analysis",
-    "Unlimited ATS Checks",
-    "Unlimited Resume Generation",
-    "Unlimited Cover Letters",
-    "Unlimited Interview Questions",
-    "No Login Required",
-    "No Credit Card Required",
-    "No Hidden Charges",
+/* ============================================================
+   TESTIMONIALS
+============================================================ */
+function Testimonials() {
+  const t = [
+    { name: "Rohit Sharma", role: "Software Engineer", text: "ShortlistAI helped me identify missing keywords and optimize my resume perfectly. I started getting callbacks after using it!" },
+    { name: "Priya Mehta", role: "Product Manager", text: "The ATS score and recruiter insights are incredibly accurate. Best free resume tool I've ever used!" },
+    { name: "Ankit Verma", role: "Data Scientist", text: "I loved the before vs after comparison. It showed me exactly what was missing in my resume." },
   ];
   return (
-    <Section id="pricing">
-      <div className="text-center max-w-2xl mx-auto">
-        <Eyebrow>Free Forever</Eyebrow>
-        <h2 className="mt-4 text-4xl sm:text-5xl font-bold">Everything you need. Free forever.</h2>
-        <p className="mt-4 text-lg text-muted-foreground">We make money helping companies hire — not charging job seekers.</p>
-      </div>
-      <div className="mx-auto mt-14 max-w-3xl">
-        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-accent via-white to-white p-8 sm:p-12 shadow-[0_30px_80px_-30px_rgba(37,99,235,0.35)]">
-          <div className="absolute -top-24 -right-24 size-64 rounded-full bg-primary/10 blur-3xl" />
-          <div className="relative flex flex-wrap items-baseline justify-between gap-4">
-            <div>
-              <div className="text-sm font-semibold text-primary">ShortlistAI · Free Plan</div>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-6xl font-bold">$0</span>
-                <span className="text-muted-foreground">/ forever</span>
+    <section className="bg-secondary/40 border-y border-border">
+      <div className="container-page py-20 md:py-28">
+        <Reveal className="text-center max-w-2xl mx-auto">
+          <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight">Loved by Job Seekers</h2>
+          <p className="mt-3 text-muted-foreground">Join thousands of users who got shortlisted with ShortlistAI</p>
+        </Reveal>
+        <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={stagger} className="mt-12 grid md:grid-cols-3 gap-5">
+          {t.map((p, i) => (
+            <motion.div key={i} variants={fadeUp} whileHover={{ y: -4 }} className="rounded-2xl border border-border bg-white p-6 shadow-sm hover:shadow-lg transition-all">
+              <div className="flex gap-0.5">
+                {Array.from({ length: 5 }).map((_, j) => <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />)}
               </div>
-            </div>
-            <a href="/analyzer" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-dark transition-colors">Analyze Resume Free <ArrowRight className="size-4" /></a>
-          </div>
-          <div className="relative mt-8 grid gap-3 sm:grid-cols-2">
-            {items.map((i) => (
-              <div key={i} className="flex items-center gap-2.5 text-sm">
-                <span className="size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0"><Check className="size-3" /></span>
-                {i}
+              <p className="mt-4 text-sm leading-relaxed text-foreground/85">"{p.text}"</p>
+              <div className="mt-6 flex items-center gap-3">
+                <div className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-primary to-primary-dark text-primary-foreground font-bold text-sm">{p.name.charAt(0)}</div>
+                <div>
+                  <div className="text-sm font-semibold">{p.name}</div>
+                  <div className="text-xs text-muted-foreground">{p.role}</div>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   FAQ + CTA
+============================================================ */
+function FaqAndCta() {
+  const faqs = [
+    { q: "How accurate is the ATS score?", a: "Our ATS score uses the same parsing techniques as major ATS systems like Greenhouse, Lever, and Workday — giving you a highly accurate match probability." },
+    { q: "Do I need to create an account to use ShortlistAI?", a: "No account needed. Upload your resume and get instant results — no email, no signup." },
+    { q: "Is my resume stored on your server?", a: "Your resume is processed securely and never stored long-term. Privacy first." },
+    { q: "Can I download my resume after optimization?", a: "Yes — export to PDF, DOCX, or copy as plain text instantly." },
+    { q: "Is ShortlistAI really free?", a: "100% free, forever. No credit card, no hidden fees, no paywall." },
+  ];
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+  return (
+    <section id="faq" className="container-page py-20 md:py-28">
+      <div className="grid lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-12 items-start">
+        <Reveal>
+          <h2 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight text-center lg:text-left">Frequently Asked Questions</h2>
+          <div className="mt-8 divide-y divide-border rounded-2xl border border-border bg-white shadow-sm">
+            {faqs.map((f, i) => (
+              <div key={i}>
+                <button onClick={() => setOpenIdx(openIdx === i ? null : i)} className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium">
+                  {f.q}
+                  <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${openIdx === i ? "rotate-180" : ""}`} />
+                </button>
+                <AnimatePresence initial={false}>
+                  {openIdx === i && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                      <div className="px-5 pb-4 text-sm text-muted-foreground">{f.a}</div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ))}
           </div>
-        </motion.div>
-      </div>
-    </Section>
-  );
-}
-
-/* ---------- testimonials ---------- */
-
-const testimonials = [
-  { name: "Priya Mehta", role: "Software Engineer @ Stripe", quote: "I went from 2 callbacks in 3 months to 6 interviews in 2 weeks. The keyword gap report was a game-changer." },
-  { name: "Daniel Okafor", role: "Product Manager @ Notion", quote: "ShortlistAI rewrote my bullets to actually quantify impact. Recruiters started replying within days." },
-  { name: "Sofia Hernandez", role: "Designer @ Linear", quote: "The before/after slider made it click. My ATS score jumped from 61 to 92 on the same role." },
-  { name: "Marcus Lee", role: "Data Scientist @ Ramp", quote: "Free and ridiculously good. Felt like a senior recruiter sat with me for an hour." },
-  { name: "Aisha Patel", role: "Marketing Lead @ Mercury", quote: "The recruiter simulation told me exactly what was getting me filtered out. Fixed in 10 minutes." },
-];
-
-function Testimonials() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % testimonials.length), 5000);
-    return () => clearInterval(t);
-  }, []);
-  return (
-    <Section className="bg-surface">
-      <div className="max-w-2xl">
-        <Eyebrow>Loved by job seekers</Eyebrow>
-        <h2 className="mt-4 text-4xl sm:text-5xl font-bold">Real candidates. Real shortlists.</h2>
-      </div>
-      <div className="relative mt-12 mx-auto max-w-3xl">
-        <AnimatePresence mode="wait">
-          <motion.figure key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.5 }} className="soft-card p-8 sm:p-12 text-center">
-            <div className="flex justify-center gap-0.5 text-primary">
-              {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="size-4 fill-current" />)}
+        </Reveal>
+        <Reveal delay={0.1} id="pricing">
+          <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/[0.06] via-white to-white p-8 shadow-sm">
+            <div className="absolute -top-10 -right-10 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
+            <h3 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">Stop Sending Resumes<br />Into the Void.</h3>
+            <p className="mt-3 text-sm text-muted-foreground">Optimize every application and increase your chances of getting shortlisted.</p>
+            <Link to="/analyzer" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[0_12px_32px_-10px_rgba(37,99,235,0.65)] hover:bg-primary-dark hover:-translate-y-0.5 transition-all">
+              Analyze Resume Free <ArrowRight className="h-4 w-4" />
+            </Link>
+            <div className="absolute bottom-4 right-4 opacity-70">
+              <motion.div animate={{ y: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 3, ease }}>
+                <FileText className="h-20 w-20 text-primary/30" />
+              </motion.div>
             </div>
-            <blockquote className="mt-6 text-xl sm:text-2xl font-medium leading-relaxed tracking-tight">"{testimonials[i].quote}"</blockquote>
-            <figcaption className="mt-6 flex items-center justify-center gap-3">
-              <div className="size-10 rounded-full bg-gradient-to-br from-primary to-primary-dark text-primary-foreground flex items-center justify-center font-semibold text-sm">{testimonials[i].name.split(" ").map(n => n[0]).join("")}</div>
-              <div className="text-left">
-                <div className="text-sm font-semibold">{testimonials[i].name}</div>
-                <div className="text-xs text-muted-foreground">{testimonials[i].role}</div>
-              </div>
-            </figcaption>
-          </motion.figure>
-        </AnimatePresence>
-        <div className="mt-6 flex justify-center gap-1.5">
-          {testimonials.map((_, k) => (
-            <button key={k} onClick={() => setI(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-8 bg-primary" : "w-1.5 bg-border"}`} aria-label={`Testimonial ${k + 1}`} />
-          ))}
-        </div>
+          </div>
+        </Reveal>
       </div>
-    </Section>
+    </section>
   );
 }
 
-/* ---------- faq ---------- */
-
-const faqs = [
-  { q: "How accurate is the ATS scoring?", a: "We model the most common ATS engines (Greenhouse, Lever, Workday, Taleo) and score against the structural, keyword, and formatting rules they apply. Independent tests put our score within ±3 points of real ATS parsers." },
-  { q: "Do I need an account?", a: "No. ShortlistAI works without signup. Just upload, paste, analyze, download." },
-  { q: "Is my resume stored?", a: "Resumes are processed in-memory and discarded after your session. We don't sell or share your data, ever." },
-  { q: "Can I export PDF and DOCX?", a: "Yes — both formats, plus copy-to-clipboard for quick edits." },
-  { q: "Is it really free?", a: "Yes. Unlimited analyses, unlimited generations, no credit card. Our revenue comes from our recruiting product, not from job seekers." },
-];
-
-function FAQ() {
-  const [open, setOpen] = useState<number | null>(0);
-  return (
-    <Section id="faq">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-        <div>
-          <Eyebrow>FAQ</Eyebrow>
-          <h2 className="mt-4 text-4xl sm:text-5xl font-bold">Questions, answered.</h2>
-          <p className="mt-4 text-muted-foreground">Still unsure? <a href="/analyzer" className="text-primary font-semibold">Try it free →</a></p>
-        </div>
-        <div className="divide-y divide-border border-y border-border">
-          {faqs.map((f, i) => (
-            <div key={f.q} className="py-5">
-              <button className="flex w-full items-center justify-between gap-4 text-left" onClick={() => setOpen(open === i ? null : i)}>
-                <span className="font-semibold">{f.q}</span>
-                <ChevronDown className={`size-5 text-muted-foreground transition-transform ${open === i ? "rotate-180" : ""}`} />
-              </button>
-              <AnimatePresence>
-                {open === i && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
-                    <p className="pt-3 text-sm text-muted-foreground leading-relaxed">{f.a}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-/* ---------- final cta ---------- */
-
-function FinalCTA() {
-  return (
-    <Section>
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary to-primary-dark px-8 py-20 sm:px-16 sm:py-28 text-center text-white">
-        <div className="absolute inset-0 opacity-20 grid-bg" />
-        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }} className="relative">
-          <h2 className="text-4xl sm:text-6xl font-bold tracking-tight">Stop sending resumes into the void.</h2>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-white/80">Optimize every application and dramatically increase your chances of getting shortlisted.</p>
-          <a href="/analyzer" className="mt-10 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-primary hover:bg-white/90 transition-colors">
-            Analyze Resume Free <ArrowRight className="size-4" />
-          </a>
-        </motion.div>
-      </div>
-    </Section>
-  );
-}
-
-/* ---------- footer ---------- */
-
+/* ============================================================
+   FOOTER
+============================================================ */
 function Footer() {
+  const cols = [
+    { title: "Product", links: ["Resume Analyzer", "Resume Builder", "Cover Letter Generator", "Interview Prep", "All Features"] },
+    { title: "Resources", links: ["How It Works", "Blog", "Resume Examples", "Career Tips", "Help Center"] },
+    { title: "Company", links: ["About Us", "Contact Us", "Privacy Policy", "Terms & Conditions"] },
+  ];
   return (
-    <footer className="border-t border-border bg-surface">
+    <footer className="border-t border-border bg-secondary/30">
       <div className="container-page py-14">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <img src={logo} alt="" width={28} height={28} className="size-7" />
-            <span className="font-display font-bold">Shortlist<span className="text-primary">AI</span></span>
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
+          <div>
+            <Link to="/" className="flex items-center gap-2">
+              <img src={logo} alt="ShortlistAI" className="h-8 w-8" />
+              <span className="font-display text-lg font-bold tracking-tight">Shortlist<span className="text-primary">AI</span></span>
+            </Link>
+            <p className="mt-4 text-sm text-muted-foreground max-w-xs">Helping job seekers get shortlisted with AI-powered resume optimization.</p>
+            <div className="mt-5 flex items-center gap-3">
+              {[Twitter, Linkedin, Instagram, Youtube, Github].map((I, i) => (
+                <a key={i} href="#" className="grid h-9 w-9 place-items-center rounded-full border border-border bg-white text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors">
+                  <I className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
           </div>
-          <nav className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
-            <a href="#" className="hover:text-foreground">Privacy Policy</a>
-            <a href="#" className="hover:text-foreground">Terms</a>
-            <a href="#" className="hover:text-foreground">Contact</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            {[Twitter, Linkedin, Github].map((I, i) => (
-              <a key={i} href="#" className="size-9 rounded-full border border-border bg-white flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors">
-                <I className="size-4" />
-              </a>
-            ))}
+          {cols.map(c => (
+            <div key={c.title}>
+              <div className="text-sm font-semibold">{c.title}</div>
+              <ul className="mt-4 space-y-2.5">
+                {c.links.map(l => (
+                  <li key={l}><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1 group">{l}<ArrowUpRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" /></a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="text-sm text-muted-foreground">
+            <p className="inline-flex items-center gap-1">Made with <Heart className="h-3.5 w-3.5 fill-red-500 text-red-500" /> for job seekers worldwide.</p>
+            <p className="mt-3">© 2026 ShortlistAI. All rights reserved.</p>
           </div>
-        </div>
-        <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} ShortlistAI. All rights reserved.</p>
-          <p>Don't Just Apply. Get Shortlisted.</p>
         </div>
       </div>
     </footer>
   );
 }
 
-/* ---------- page ---------- */
-
+/* ============================================================
+   PAGE
+============================================================ */
 function LandingPage() {
   return (
-    <div className="bg-background text-foreground antialiased">
-      <Nav />
+    <div className="min-h-screen bg-background text-foreground">
+      <Navbar />
       <main>
         <Hero />
-        <Trust />
+        <Stats />
         <HowItWorks />
         <Features />
-        <Analyzer />
-        <BeforeAfter />
-        <RecruiterView />
-        <Generator />
-        <Pricing />
+        <DetailedAnalysis />
+        <Compare />
         <Testimonials />
-        <FAQ />
-        <FinalCTA />
+        <FaqAndCta />
       </main>
       <Footer />
     </div>
   );
 }
-
-// Replaces blank-app placeholder with the production landing page.
