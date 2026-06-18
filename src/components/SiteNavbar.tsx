@@ -13,7 +13,7 @@ export function SiteNavbar() {
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const links: { href: string; to?: string; label: string; badge?: string }[] = [
+  const links: { to: string; href?: string; label: string; badge?: string }[] = [
     { to: "/features", label: "Features" },
     { to: "/", href: "/#how", label: "How It Works" },
     { to: "/analyzer", label: "Resume Analyzer" },
