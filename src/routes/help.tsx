@@ -19,7 +19,8 @@ export const Route = createFileRoute("/help")({
     { property: "og:description", content: "Get answers fast." },
   ]}),
   component: () => (
-    <PageShell eyebrow={<><LifeBuoy className="h-3 w-3 inline-block mr-1" /> Help Center</> as unknown as string} title="How can we help?" intro="Quick answers to the questions we hear most. Still stuck? Reach out anytime.">
+    <PageShell eyebrow="Help Center" title="How can we help?" intro="Quick answers to the questions we hear most. Still stuck? Reach out anytime.">
+      <div className="not-prose mb-4 inline-flex items-center gap-2 text-sm text-muted-foreground"><LifeBuoy className="h-4 w-4 text-primary" /> Support hub</div>
       <div className="not-prose space-y-3">
         {faqs.map(f => (
           <div key={f.q} className="rounded-xl border border-border bg-white p-5 shadow-sm">
