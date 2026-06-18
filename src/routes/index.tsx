@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion, useInView, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, useInView, AnimatePresence, useReducedMotion, MotionConfig } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, Check, Upload, FileText, Sparkles, Target, Search,
