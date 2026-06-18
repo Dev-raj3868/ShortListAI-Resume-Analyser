@@ -9,370 +9,79 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ResumeExamplesRouteImport } from './routes/resume-examples'
-import { Route as ResumeBuilderRouteImport } from './routes/resume-builder'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as InterviewPrepRouteImport } from './routes/interview-prep'
-import { Route as HowItWorksRouteImport } from './routes/how-it-works'
-import { Route as HelpRouteImport } from './routes/help'
-import { Route as FeaturesRouteImport } from './routes/features'
-import { Route as CoverLetterRouteImport } from './routes/cover-letter'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as CareerTipsRouteImport } from './routes/career-tips'
-import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AnalyzerRouteImport } from './routes/analyzer'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as ResumeExamplesRouteImport } from './routes/resume-examples'
+import { Route as CareerTipsRouteImport } from './routes/career-tips'
+import { Route as ResumeBuilderRouteImport } from './routes/resume-builder'
+import { Route as CoverLetterRouteImport } from './routes/cover-letter'
+import { Route as InterviewPrepRouteImport } from './routes/interview-prep'
+import { Route as FeaturesRouteImport } from './routes/features'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as IndexRouteImport } from './routes/index'
 
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResumeExamplesRoute = ResumeExamplesRouteImport.update({
-  id: '/resume-examples',
-  path: '/resume-examples',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResumeBuilderRoute = ResumeBuilderRouteImport.update({
-  id: '/resume-builder',
-  path: '/resume-builder',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InterviewPrepRoute = InterviewPrepRouteImport.update({
-  id: '/interview-prep',
-  path: '/interview-prep',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HowItWorksRoute = HowItWorksRouteImport.update({
-  id: '/how-it-works',
-  path: '/how-it-works',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HelpRoute = HelpRouteImport.update({
-  id: '/help',
-  path: '/help',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeaturesRoute = FeaturesRouteImport.update({
-  id: '/features',
-  path: '/features',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CoverLetterRoute = CoverLetterRouteImport.update({
-  id: '/cover-letter',
-  path: '/cover-letter',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CareerTipsRoute = CareerTipsRouteImport.update({
-  id: '/career-tips',
-  path: '/career-tips',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AnalyzerRoute = AnalyzerRouteImport.update({
-  id: '/analyzer',
-  path: '/analyzer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-
-export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/analyzer': typeof AnalyzerRoute
-  '/blog': typeof BlogRoute
-  '/career-tips': typeof CareerTipsRoute
-  '/contact': typeof ContactRoute
-  '/cover-letter': typeof CoverLetterRoute
-  '/features': typeof FeaturesRoute
-  '/help': typeof HelpRoute
-  '/how-it-works': typeof HowItWorksRoute
-  '/interview-prep': typeof InterviewPrepRoute
-  '/privacy': typeof PrivacyRoute
-  '/resume-builder': typeof ResumeBuilderRoute
-  '/resume-examples': typeof ResumeExamplesRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
-}
-export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/analyzer': typeof AnalyzerRoute
-  '/blog': typeof BlogRoute
-  '/career-tips': typeof CareerTipsRoute
-  '/contact': typeof ContactRoute
-  '/cover-letter': typeof CoverLetterRoute
-  '/features': typeof FeaturesRoute
-  '/help': typeof HelpRoute
-  '/how-it-works': typeof HowItWorksRoute
-  '/interview-prep': typeof InterviewPrepRoute
-  '/privacy': typeof PrivacyRoute
-  '/resume-builder': typeof ResumeBuilderRoute
-  '/resume-examples': typeof ResumeExamplesRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
-}
-export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/analyzer': typeof AnalyzerRoute
-  '/blog': typeof BlogRoute
-  '/career-tips': typeof CareerTipsRoute
-  '/contact': typeof ContactRoute
-  '/cover-letter': typeof CoverLetterRoute
-  '/features': typeof FeaturesRoute
-  '/help': typeof HelpRoute
-  '/how-it-works': typeof HowItWorksRoute
-  '/interview-prep': typeof InterviewPrepRoute
-  '/privacy': typeof PrivacyRoute
-  '/resume-builder': typeof ResumeBuilderRoute
-  '/resume-examples': typeof ResumeExamplesRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
-}
-export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/about'
-    | '/analyzer'
-    | '/blog'
-    | '/career-tips'
-    | '/contact'
-    | '/cover-letter'
-    | '/features'
-    | '/help'
-    | '/how-it-works'
-    | '/interview-prep'
-    | '/privacy'
-    | '/resume-builder'
-    | '/resume-examples'
-    | '/sitemap.xml'
-    | '/terms'
-  fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/about'
-    | '/analyzer'
-    | '/blog'
-    | '/career-tips'
-    | '/contact'
-    | '/cover-letter'
-    | '/features'
-    | '/help'
-    | '/how-it-works'
-    | '/interview-prep'
-    | '/privacy'
-    | '/resume-builder'
-    | '/resume-examples'
-    | '/sitemap.xml'
-    | '/terms'
-  id:
-    | '__root__'
-    | '/'
-    | '/about'
-    | '/analyzer'
-    | '/blog'
-    | '/career-tips'
-    | '/contact'
-    | '/cover-letter'
-    | '/features'
-    | '/help'
-    | '/how-it-works'
-    | '/interview-prep'
-    | '/privacy'
-    | '/resume-builder'
-    | '/resume-examples'
-    | '/sitemap.xml'
-    | '/terms'
-  fileRoutesById: FileRoutesById
-}
-export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
-  AnalyzerRoute: typeof AnalyzerRoute
-  BlogRoute: typeof BlogRoute
-  CareerTipsRoute: typeof CareerTipsRoute
-  ContactRoute: typeof ContactRoute
-  CoverLetterRoute: typeof CoverLetterRoute
-  FeaturesRoute: typeof FeaturesRoute
-  HelpRoute: typeof HelpRoute
-  HowItWorksRoute: typeof HowItWorksRoute
-  InterviewPrepRoute: typeof InterviewPrepRoute
-  PrivacyRoute: typeof PrivacyRoute
-  ResumeBuilderRoute: typeof ResumeBuilderRoute
-  ResumeExamplesRoute: typeof ResumeExamplesRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  TermsRoute: typeof TermsRoute
-}
+const make = (mod, id) => mod.update({ id, path: id, getParentRoute: () => rootRouteImport })
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({ id: '/sitemap.xml', path: '/sitemap.xml', getParentRoute: () => rootRouteImport } as any)
+const AnalyzerRoute = make(AnalyzerRouteImport, '/analyzer')
+const AboutRoute = make(AboutRouteImport, '/about')
+const ContactRoute = make(ContactRouteImport, '/contact')
+const PrivacyRoute = make(PrivacyRouteImport, '/privacy')
+const TermsRoute = make(TermsRouteImport, '/terms')
+const BlogRoute = make(BlogRouteImport, '/blog')
+const HelpRoute = make(HelpRouteImport, '/help')
+const ResumeExamplesRoute = make(ResumeExamplesRouteImport, '/resume-examples')
+const CareerTipsRoute = make(CareerTipsRouteImport, '/career-tips')
+const ResumeBuilderRoute = make(ResumeBuilderRouteImport, '/resume-builder')
+const CoverLetterRoute = make(CoverLetterRouteImport, '/cover-letter')
+const InterviewPrepRoute = make(InterviewPrepRouteImport, '/interview-prep')
+const FeaturesRoute = make(FeaturesRouteImport, '/features')
+const HowItWorksRoute = make(HowItWorksRouteImport, '/how-it-works')
+const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/resume-examples': {
-      id: '/resume-examples'
-      path: '/resume-examples'
-      fullPath: '/resume-examples'
-      preLoaderRoute: typeof ResumeExamplesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/resume-builder': {
-      id: '/resume-builder'
-      path: '/resume-builder'
-      fullPath: '/resume-builder'
-      preLoaderRoute: typeof ResumeBuilderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/interview-prep': {
-      id: '/interview-prep'
-      path: '/interview-prep'
-      fullPath: '/interview-prep'
-      preLoaderRoute: typeof InterviewPrepRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/how-it-works': {
-      id: '/how-it-works'
-      path: '/how-it-works'
-      fullPath: '/how-it-works'
-      preLoaderRoute: typeof HowItWorksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/help': {
-      id: '/help'
-      path: '/help'
-      fullPath: '/help'
-      preLoaderRoute: typeof HelpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/features': {
-      id: '/features'
-      path: '/features'
-      fullPath: '/features'
-      preLoaderRoute: typeof FeaturesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cover-letter': {
-      id: '/cover-letter'
-      path: '/cover-letter'
-      fullPath: '/cover-letter'
-      preLoaderRoute: typeof CoverLetterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/career-tips': {
-      id: '/career-tips'
-      path: '/career-tips'
-      fullPath: '/career-tips'
-      preLoaderRoute: typeof CareerTipsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/analyzer': {
-      id: '/analyzer'
-      path: '/analyzer'
-      fullPath: '/analyzer'
-      preLoaderRoute: typeof AnalyzerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+    '/sitemap.xml': { id: '/sitemap.xml'; path: '/sitemap.xml'; fullPath: '/sitemap.xml'; preLoaderRoute: typeof SitemapDotxmlRouteImport; parentRoute: typeof rootRouteImport }
+    '/analyzer': { id: '/analyzer'; path: '/analyzer'; fullPath: '/analyzer'; preLoaderRoute: typeof AnalyzerRouteImport; parentRoute: typeof rootRouteImport }
+    '/about': { id: '/about'; path: '/about'; fullPath: '/about'; preLoaderRoute: typeof AboutRouteImport; parentRoute: typeof rootRouteImport }
+    '/contact': { id: '/contact'; path: '/contact'; fullPath: '/contact'; preLoaderRoute: typeof ContactRouteImport; parentRoute: typeof rootRouteImport }
+    '/privacy': { id: '/privacy'; path: '/privacy'; fullPath: '/privacy'; preLoaderRoute: typeof PrivacyRouteImport; parentRoute: typeof rootRouteImport }
+    '/terms': { id: '/terms'; path: '/terms'; fullPath: '/terms'; preLoaderRoute: typeof TermsRouteImport; parentRoute: typeof rootRouteImport }
+    '/blog': { id: '/blog'; path: '/blog'; fullPath: '/blog'; preLoaderRoute: typeof BlogRouteImport; parentRoute: typeof rootRouteImport }
+    '/help': { id: '/help'; path: '/help'; fullPath: '/help'; preLoaderRoute: typeof HelpRouteImport; parentRoute: typeof rootRouteImport }
+    '/resume-examples': { id: '/resume-examples'; path: '/resume-examples'; fullPath: '/resume-examples'; preLoaderRoute: typeof ResumeExamplesRouteImport; parentRoute: typeof rootRouteImport }
+    '/career-tips': { id: '/career-tips'; path: '/career-tips'; fullPath: '/career-tips'; preLoaderRoute: typeof CareerTipsRouteImport; parentRoute: typeof rootRouteImport }
+    '/resume-builder': { id: '/resume-builder'; path: '/resume-builder'; fullPath: '/resume-builder'; preLoaderRoute: typeof ResumeBuilderRouteImport; parentRoute: typeof rootRouteImport }
+    '/cover-letter': { id: '/cover-letter'; path: '/cover-letter'; fullPath: '/cover-letter'; preLoaderRoute: typeof CoverLetterRouteImport; parentRoute: typeof rootRouteImport }
+    '/interview-prep': { id: '/interview-prep'; path: '/interview-prep'; fullPath: '/interview-prep'; preLoaderRoute: typeof InterviewPrepRouteImport; parentRoute: typeof rootRouteImport }
+    '/features': { id: '/features'; path: '/features'; fullPath: '/features'; preLoaderRoute: typeof FeaturesRouteImport; parentRoute: typeof rootRouteImport }
+    '/how-it-works': { id: '/how-it-works'; path: '/how-it-works'; fullPath: '/how-it-works'; preLoaderRoute: typeof HowItWorksRouteImport; parentRoute: typeof rootRouteImport }
+    '/': { id: '/'; path: '/'; fullPath: '/'; preLoaderRoute: typeof IndexRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
-  AnalyzerRoute: AnalyzerRoute,
-  BlogRoute: BlogRoute,
-  CareerTipsRoute: CareerTipsRoute,
-  ContactRoute: ContactRoute,
-  CoverLetterRoute: CoverLetterRoute,
-  FeaturesRoute: FeaturesRoute,
-  HelpRoute: HelpRoute,
-  HowItWorksRoute: HowItWorksRoute,
-  InterviewPrepRoute: InterviewPrepRoute,
-  PrivacyRoute: PrivacyRoute,
-  ResumeBuilderRoute: ResumeBuilderRoute,
-  ResumeExamplesRoute: ResumeExamplesRoute,
-  SitemapDotxmlRoute: SitemapDotxmlRoute,
-  TermsRoute: TermsRoute,
+const rootRouteChildren = {
+  IndexRoute,
+  AnalyzerRoute,
+  AboutRoute,
+  ContactRoute,
+  PrivacyRoute,
+  TermsRoute,
+  BlogRoute,
+  HelpRoute,
+  ResumeExamplesRoute,
+  CareerTipsRoute,
+  ResumeBuilderRoute,
+  CoverLetterRoute,
+  InterviewPrepRoute,
+  FeaturesRoute,
+  HowItWorksRoute,
+  SitemapDotxmlRoute,
 }
-export const routeTree = rootRouteImport
-  ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+
+export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes()
