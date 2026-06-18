@@ -686,21 +686,23 @@ function FaqAndCta() {
 ============================================================ */
 function LandingPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <SiteNavbar />
-      <main>
-        <Hero />
-        <Stats />
-        <HowItWorks />
-        <Features />
-        <DetailedAnalysis />
-        <Compare />
-        <Testimonials />
-        <FaqAndCta />
-      </main>
-      <SiteFooter />
-      <EmailCaptureModal />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-background text-foreground">
+        <SiteNavbar />
+        <main>
+          <Hero />
+          <Stats />
+          <HowItWorks />
+          <Features />
+          <DetailedAnalysis />
+          <Compare />
+          <Testimonials />
+          <FaqAndCta />
+        </main>
+        <SiteFooter />
+        <EmailCaptureModal />
+      </div>
+    </MotionConfig>
   );
 }
 
