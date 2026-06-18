@@ -99,72 +99,7 @@ function Ring({ value, color = "#2563eb", size = 96, stroke = 8, label }: { valu
 }
 
 /* ============================================================
-   NAVBAR
-============================================================ */
-function Navbar() {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  const links = [
-    { href: "#features", label: "Features" },
-    { href: "#how", label: "How It Works" },
-    { href: "/analyzer", label: "Resume Analyzer" },
-    { href: "#pricing", label: "Pricing", badge: "Free Forever" },
-    { href: "#faq", label: "FAQ" },
-  ];
-  return (
-    <header className={`sticky top-0 z-50 transition-all ${scrolled ? "bg-white/85 backdrop-blur-xl border-b border-border" : "bg-transparent"}`}>
-      <div className="container-page flex h-16 items-center justify-between md:h-20">
-        <Link to="/" className="flex items-center gap-2">
-          <img src={logo} alt="ShortlistAI" className="h-8 w-8" />
-          <span className="font-display text-lg font-bold tracking-tight">Shortlist<span className="text-primary">AI</span></span>
-        </Link>
-        <nav className="hidden lg:flex items-center gap-8">
-          {links.map(l => (
-            <a key={l.label} href={l.href} className="group relative text-sm font-medium text-foreground/70 hover:text-foreground transition-colors flex items-center gap-2">
-              {l.label}
-              {l.badge && <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">{l.badge}</span>}
-            </a>
-          ))}
-        </nav>
-        <div className="hidden lg:block">
-          <Link to="/analyzer" className="group inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_-8px_rgba(37,99,235,0.6)] hover:bg-primary-dark transition-all hover:-translate-y-0.5">
-            Analyze Resume Free
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-        <button onClick={() => setOpen(v => !v)} className="lg:hidden p-2 -mr-2" aria-label="Menu">
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="lg:hidden overflow-hidden border-t border-border bg-white">
-            <div className="container-page py-4 flex flex-col gap-1">
-              {links.map(l => (
-                <a key={l.label} href={l.href} onClick={() => setOpen(false)} className="py-2.5 text-sm font-medium text-foreground/80 flex items-center gap-2">
-                  {l.label}
-                  {l.badge && <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">{l.badge}</span>}
-                </a>
-              ))}
-              <Link to="/analyzer" onClick={() => setOpen(false)} className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
-                Analyze Resume Free <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
-  );
-}
-
-/* ============================================================
-   HERO
+   NAVBAR — provided by shared SiteNavbar component
 ============================================================ */
 function Hero() {
   return (
