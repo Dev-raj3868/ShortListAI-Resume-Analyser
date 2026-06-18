@@ -38,6 +38,8 @@ function AnalyzerPage() {
   const [generated, setGenerated] = useState<OptimizedResume | null>(null);
   const [generating, setGenerating] = useState(false);
 
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, []);
+
   const onFile = useCallback(async (file: File) => {
     setError(null);
     try {
