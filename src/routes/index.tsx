@@ -256,9 +256,9 @@ function HeroDashboard() {
 
       {/* Floating bottom badge — Missing Keywords */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease, delay: 1 }}
-        className="absolute -bottom-6 right-4 md:-right-4 z-20 soft-card px-4 py-3"
+        initial={{ opacity: 0, y: reduce ? 0 : 20 }} animate={{ opacity: 1, y: 0 }}
+        transition={t(0.7, 1)}
+        className="hidden sm:block absolute -bottom-6 right-4 md:-right-4 z-20 soft-card px-4 py-3"
       >
         <div className="flex items-center gap-2 text-[11px] font-medium text-primary">
           <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> Missing Keywords
