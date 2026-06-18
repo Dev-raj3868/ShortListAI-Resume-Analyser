@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useInView, AnimatePresence, useReducedMotion, MotionConfig } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, Check, Upload, FileText, Sparkles, Target, Search,
   ShieldCheck, FileCheck2, MessageSquare, Wand2, Pencil, Award,
-  ChevronDown, Star, Play, X, Menu, Linkedin, Twitter, Github, Instagram, Youtube,
-  Users, BadgeCheck, Briefcase, Heart, ArrowUpRight, CheckCircle2, XCircle,
+  ChevronDown, Star, Play, CheckCircle2, XCircle, Users, BadgeCheck, Briefcase,
 } from "lucide-react";
-import logo from "@/assets/logo.png";
+import { SiteNavbar } from "@/components/SiteNavbar";
+import { SiteFooter } from "@/components/SiteFooter";
+import { EmailCaptureModal } from "@/components/EmailCaptureModal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -98,72 +99,7 @@ function Ring({ value, color = "#2563eb", size = 96, stroke = 8, label }: { valu
 }
 
 /* ============================================================
-   NAVBAR
-============================================================ */
-function Navbar() {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  const links = [
-    { href: "#features", label: "Features" },
-    { href: "#how", label: "How It Works" },
-    { href: "/analyzer", label: "Resume Analyzer" },
-    { href: "#pricing", label: "Pricing", badge: "Free Forever" },
-    { href: "#faq", label: "FAQ" },
-  ];
-  return (
-    <header className={`sticky top-0 z-50 transition-all ${scrolled ? "bg-white/85 backdrop-blur-xl border-b border-border" : "bg-transparent"}`}>
-      <div className="container-page flex h-16 items-center justify-between md:h-20">
-        <Link to="/" className="flex items-center gap-2">
-          <img src={logo} alt="ShortlistAI" className="h-8 w-8" />
-          <span className="font-display text-lg font-bold tracking-tight">Shortlist<span className="text-primary">AI</span></span>
-        </Link>
-        <nav className="hidden lg:flex items-center gap-8">
-          {links.map(l => (
-            <a key={l.label} href={l.href} className="group relative text-sm font-medium text-foreground/70 hover:text-foreground transition-colors flex items-center gap-2">
-              {l.label}
-              {l.badge && <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">{l.badge}</span>}
-            </a>
-          ))}
-        </nav>
-        <div className="hidden lg:block">
-          <Link to="/analyzer" className="group inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_-8px_rgba(37,99,235,0.6)] hover:bg-primary-dark transition-all hover:-translate-y-0.5">
-            Analyze Resume Free
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-        <button onClick={() => setOpen(v => !v)} className="lg:hidden p-2 -mr-2" aria-label="Menu">
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="lg:hidden overflow-hidden border-t border-border bg-white">
-            <div className="container-page py-4 flex flex-col gap-1">
-              {links.map(l => (
-                <a key={l.label} href={l.href} onClick={() => setOpen(false)} className="py-2.5 text-sm font-medium text-foreground/80 flex items-center gap-2">
-                  {l.label}
-                  {l.badge && <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">{l.badge}</span>}
-                </a>
-              ))}
-              <Link to="/analyzer" onClick={() => setOpen(false)} className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
-                Analyze Resume Free <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
-  );
-}
-
-/* ============================================================
-   HERO
+   NAVBAR — provided by shared SiteNavbar component
 ============================================================ */
 function Hero() {
   return (
@@ -223,14 +159,16 @@ function Hero() {
 }
 
 function HeroDashboard() {
+  const reduce = useReducedMotion();
+  const t = (d: number, delay = 0) => ({ duration: reduce ? 0 : d, ease, delay: reduce ? 0 : delay });
   return (
-    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.2 }} className="relative">
+    <motion.div initial={{ opacity: 0, y: reduce ? 0 : 30 }} animate={{ opacity: 1, y: 0 }} transition={t(0.8, 0.2)} className="relative mt-10 sm:mt-6 lg:mt-0">
       {/* Floating badge — Likely Shortlisted */}
       <motion.div
-        initial={{ opacity: 0, x: 30, y: -10 }}
+        initial={{ opacity: 0, x: reduce ? 0 : 30, y: reduce ? 0 : -10 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
-        transition={{ duration: 0.7, ease, delay: 0.8 }}
-        className="absolute -top-4 right-2 md:-right-6 z-20 soft-card px-4 py-3 flex items-center gap-3"
+        transition={t(0.7, 0.8)}
+        className="hidden sm:flex absolute -top-4 right-2 md:-right-6 z-20 soft-card px-4 py-3 items-center gap-3"
       >
         <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-500/15 text-emerald-600">
           <CheckCircle2 className="h-5 w-5" />
@@ -318,9 +256,9 @@ function HeroDashboard() {
 
       {/* Floating bottom badge — Missing Keywords */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease, delay: 1 }}
-        className="absolute -bottom-6 right-4 md:-right-4 z-20 soft-card px-4 py-3"
+        initial={{ opacity: 0, y: reduce ? 0 : 20 }} animate={{ opacity: 1, y: 0 }}
+        transition={t(0.7, 1)}
+        className="hidden sm:block absolute -bottom-6 right-4 md:-right-4 z-20 soft-card px-4 py-3"
       >
         <div className="flex items-center gap-2 text-[11px] font-medium text-primary">
           <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> Missing Keywords
@@ -744,70 +682,27 @@ function FaqAndCta() {
 }
 
 /* ============================================================
-   FOOTER
-============================================================ */
-function Footer() {
-  const cols = [
-    { title: "Product", links: ["Resume Analyzer", "Resume Builder", "Cover Letter Generator", "Interview Prep", "All Features"] },
-    { title: "Resources", links: ["How It Works", "Blog", "Resume Examples", "Career Tips", "Help Center"] },
-    { title: "Company", links: ["About Us", "Contact Us", "Privacy Policy", "Terms & Conditions"] },
-  ];
-  return (
-    <footer className="border-t border-border bg-secondary/30">
-      <div className="container-page py-14">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
-          <div>
-            <Link to="/" className="flex items-center gap-2">
-              <img src={logo} alt="ShortlistAI" className="h-8 w-8" />
-              <span className="font-display text-lg font-bold tracking-tight">Shortlist<span className="text-primary">AI</span></span>
-            </Link>
-            <p className="mt-4 text-sm text-muted-foreground max-w-xs">Helping job seekers get shortlisted with AI-powered resume optimization.</p>
-            <div className="mt-5 flex items-center gap-3">
-              {[Twitter, Linkedin, Instagram, Youtube, Github].map((I, i) => (
-                <a key={i} href="#" className="grid h-9 w-9 place-items-center rounded-full border border-border bg-white text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors">
-                  <I className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
-          </div>
-          {cols.map(c => (
-            <div key={c.title}>
-              <div className="text-sm font-semibold">{c.title}</div>
-              <ul className="mt-4 space-y-2.5">
-                {c.links.map(l => (
-                  <li key={l}><a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1 group">{l}<ArrowUpRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" /></a></li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <div className="text-sm text-muted-foreground">
-            <p className="inline-flex items-center gap-1">Made with <Heart className="h-3.5 w-3.5 fill-red-500 text-red-500" /> for job seekers worldwide.</p>
-            <p className="mt-3">© 2026 ShortlistAI. All rights reserved.</p>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-/* ============================================================
    PAGE
 ============================================================ */
 function LandingPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Navbar />
-      <main>
-        <Hero />
-        <Stats />
-        <HowItWorks />
-        <Features />
-        <DetailedAnalysis />
-        <Compare />
-        <Testimonials />
-        <FaqAndCta />
-      </main>
-      <Footer />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-background text-foreground">
+        <SiteNavbar />
+        <main>
+          <Hero />
+          <Stats />
+          <HowItWorks />
+          <Features />
+          <DetailedAnalysis />
+          <Compare />
+          <Testimonials />
+          <FaqAndCta />
+        </main>
+        <SiteFooter />
+        <EmailCaptureModal />
+      </div>
+    </MotionConfig>
   );
 }
+

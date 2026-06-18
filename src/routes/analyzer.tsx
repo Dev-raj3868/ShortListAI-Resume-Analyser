@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Upload, FileText, Sparkles, AlertTriangle, CheckCircle2, XCircle,
@@ -37,6 +37,8 @@ function AnalyzerPage() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [generated, setGenerated] = useState<OptimizedResume | null>(null);
   const [generating, setGenerating] = useState(false);
+
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, []);
 
   const onFile = useCallback(async (file: File) => {
     setError(null);
