@@ -159,14 +159,16 @@ function Hero() {
 }
 
 function HeroDashboard() {
+  const reduce = useReducedMotion();
+  const t = (d: number, delay = 0) => ({ duration: reduce ? 0 : d, ease, delay: reduce ? 0 : delay });
   return (
-    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.2 }} className="relative">
+    <motion.div initial={{ opacity: 0, y: reduce ? 0 : 30 }} animate={{ opacity: 1, y: 0 }} transition={t(0.8, 0.2)} className="relative mt-10 sm:mt-6 lg:mt-0">
       {/* Floating badge — Likely Shortlisted */}
       <motion.div
-        initial={{ opacity: 0, x: 30, y: -10 }}
+        initial={{ opacity: 0, x: reduce ? 0 : 30, y: reduce ? 0 : -10 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
-        transition={{ duration: 0.7, ease, delay: 0.8 }}
-        className="absolute -top-4 right-2 md:-right-6 z-20 soft-card px-4 py-3 flex items-center gap-3"
+        transition={t(0.7, 0.8)}
+        className="hidden sm:flex absolute -top-4 right-2 md:-right-6 z-20 soft-card px-4 py-3 items-center gap-3"
       >
         <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-500/15 text-emerald-600">
           <CheckCircle2 className="h-5 w-5" />
