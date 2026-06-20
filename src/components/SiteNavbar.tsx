@@ -15,10 +15,12 @@ export function SiteNavbar() {
   }, []);
   const links: { to: string; href?: string; label: string; badge?: string }[] = [
     { to: "/features", label: "Features" },
-    { to: "/", href: "/#how", label: "How It Works" },
+    { to: "/how-it-works", label: "How It Works" },
     { to: "/analyzer", label: "Resume Analyzer" },
-    { to: "/", href: "/#pricing", label: "Pricing", badge: "Free" },
-    { to: "/blog", label: "Blog" },
+    { to: "/", href: "/#pricing", label: "Pricing", badge: "Free Forever" },
+    { to: "/", href: "/#faq", label: "FAQ" },
+    { to: "/about", label: "About" },
+    { to: "/contact", label: "Contact" },
   ];
   return (
     <header className={`sticky top-0 z-50 transition-all ${scrolled ? "bg-white/85 backdrop-blur-xl border-b border-border" : "bg-white/60 backdrop-blur-md"}`}>
