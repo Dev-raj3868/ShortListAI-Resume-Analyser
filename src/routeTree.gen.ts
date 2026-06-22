@@ -14,6 +14,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ResumeExamplesRouteImport } from './routes/resume-examples'
 import { Route as ResumeBuilderRouteImport } from './routes/resume-builder'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as InterviewPrepRouteImport } from './routes/interview-prep'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as HelpRouteImport } from './routes/help'
@@ -49,6 +50,11 @@ const ResumeBuilderRoute = ResumeBuilderRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InterviewPrepRoute = InterviewPrepRouteImport.update({
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/interview-prep': typeof InterviewPrepRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/resume-builder': typeof ResumeBuilderRoute
   '/resume-examples': typeof ResumeExamplesRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/interview-prep': typeof InterviewPrepRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/resume-builder': typeof ResumeBuilderRoute
   '/resume-examples': typeof ResumeExamplesRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/interview-prep': typeof InterviewPrepRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/resume-builder': typeof ResumeBuilderRoute
   '/resume-examples': typeof ResumeExamplesRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/how-it-works'
     | '/interview-prep'
+    | '/pricing'
     | '/privacy'
     | '/resume-builder'
     | '/resume-examples'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/how-it-works'
     | '/interview-prep'
+    | '/pricing'
     | '/privacy'
     | '/resume-builder'
     | '/resume-examples'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/how-it-works'
     | '/interview-prep'
+    | '/pricing'
     | '/privacy'
     | '/resume-builder'
     | '/resume-examples'
@@ -231,6 +243,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
   InterviewPrepRoute: typeof InterviewPrepRoute
+  PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ResumeBuilderRoute: typeof ResumeBuilderRoute
   ResumeExamplesRoute: typeof ResumeExamplesRoute
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/interview-prep': {
@@ -367,6 +387,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
   InterviewPrepRoute: InterviewPrepRoute,
+  PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ResumeBuilderRoute: ResumeBuilderRoute,
   ResumeExamplesRoute: ResumeExamplesRoute,
