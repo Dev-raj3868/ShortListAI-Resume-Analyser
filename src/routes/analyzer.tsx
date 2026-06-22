@@ -223,14 +223,34 @@ function AnalyzerPage() {
       {/* Results Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto p-0 gap-0 sm:rounded-3xl [&>button]:hidden">
-          <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-white/95 backdrop-blur px-6 sm:px-8 py-5 rounded-t-3xl">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold">ATS Scan Results</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Review the full analysis below. Close this window to start a new upload.</p>
+          <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-3 border-b border-border bg-white/95 backdrop-blur px-5 sm:px-8 py-4 sm:py-5 rounded-t-3xl">
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-2xl font-bold">ATS Scan Results</h2>
+              <p className="mt-1 text-xs sm:text-sm text-muted-foreground">Review the full analysis below. Close this window to start a new upload.</p>
             </div>
-            <DialogClose className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-semibold hover:bg-secondary/70 transition">
-              Close <X className="size-4" />
-            </DialogClose>
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                onClick={async () => {
+                  const text = result ? `My ShortlistAI ATS Score: ${result.atsScore}/100` : "ShortlistAI";
+                  if (navigator.share) { try { await navigator.share({ title: "ShortlistAI", text, url: location.href }); } catch { /* ignore */ } }
+                  else { try { await navigator.clipboard.writeText(`${text} — ${location.href}`); } catch { /* ignore */ } }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-2 text-xs font-semibold hover:bg-secondary/40 transition"
+                aria-label="Share results"
+              >
+                <Copy className="size-3.5" /> Share
+              </button>
+              <button
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-2 text-xs font-semibold hover:bg-secondary/40 transition"
+                aria-label="Download report"
+              >
+                <Download className="size-3.5" /> Save PDF
+              </button>
+              <DialogClose className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-xs font-semibold hover:bg-secondary/70 transition" aria-label="Close dialog">
+                Close <X className="size-3.5" />
+              </DialogClose>
+            </div>
           </div>
 
           <div className="p-6 sm:p-8 space-y-8">
