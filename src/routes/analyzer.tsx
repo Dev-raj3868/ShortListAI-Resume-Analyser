@@ -2,13 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import {
   Upload, FileText, Sparkles, AlertTriangle, CheckCircle2, XCircle,
   Loader2, Download, Copy, Wand2, FileCheck2, Target, Eye, Gauge,
   ShieldCheck, Search, UserSearch, Lightbulb, Wrench, GitCompareArrows,
-  BarChart3, ScrollText, X,
+  BarChart3, ScrollText, X, RefreshCw, Link2, FileDown,
 } from "lucide-react";
-import { extractTextFromFile } from "@/lib/resume-parser";
+import { extractTextFromFile, ResumeParseError } from "@/lib/resume-parser";
 import { analyzeResume, generateOptimizedResume, type AnalysisResult, type OptimizedResume } from "@/lib/analyzer.functions";
 import { downloadPdf, downloadDocx, resumeToPlainText } from "@/lib/resume-export";
 import { SiteNavbar } from "@/components/SiteNavbar";
