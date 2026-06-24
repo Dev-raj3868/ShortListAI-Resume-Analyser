@@ -62,11 +62,30 @@ function InterviewPrepPage() {
   const [activeCat, setActiveCat] = useState("All Questions");
   const [active, setActive] = useState(0);
   const [search, setSearch] = useState("");
+  const [bookmarks, setBookmarks] = useState<number[]>([]);
+
+  useEffect(() => {
+    try { const s = localStorage.getItem("shortlistai_bookmarks"); if (s) setBookmarks(JSON.parse(s)); } catch { /* ignore */ }
+  }, []);
 
   const filtered = useMemo(() => {
     return QUESTIONS.filter(q => (activeCat === "All Questions" || q.cat === activeCat) && (!search || q.q.toLowerCase().includes(search.toLowerCase())));
   }, [activeCat, search]);
   const current = filtered[active] ?? QUESTIONS[0];
+  const isBookmarked = bookmarks.includes(current.id);
+
+  const toggleBookmark = () => {
+    const next = isBookmarked ? bookmarks.filter(b => b !== current.id) : [...bookmarks, current.id];
+    setBookmarks(next);
+    try { localStorage.setItem("shortlistai_bookmarks", JSON.stringify(next)); } catch { /* ignore */ }
+    toast.success(isBookmarked ? "Bookmark removed" : "Bookmarked");
+  };
+  const copyAnswer = async () => {
+    if (!current.answer) { toast.error("No answer yet"); return; }
+    try { await navigator.clipboard.writeText(current.answer); toast.success("Answer copied"); }
+    catch { toast.error("Copy failed"); }
+  };
+
 
   return (
     <div className="min-h-screen bg-background">
