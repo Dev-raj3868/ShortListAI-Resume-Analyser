@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Upload, FileText, CheckCircle2, Copy, Download, RefreshCw, Sparkles, ShieldCheck, Settings, Mail, Phone, MapPin, Linkedin, Globe } from "lucide-react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { FileText, CheckCircle2, Copy, Download, RefreshCw, Sparkles, ShieldCheck, Settings, Mail, Phone, MapPin, Linkedin, Globe } from "lucide-react";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { SiteFooter } from "@/components/SiteFooter";
 
@@ -15,8 +15,40 @@ export const Route = createFileRoute("/cover-letter")({
   component: CoverLetterPage,
 });
 
+function buildLetter(form: { title: string; company: string; jd: string; tone: string; level: string; skills: string }) {
+  const toneIntro: Record<string, string> = {
+    Professional: "I am writing to express my strong interest in",
+    Friendly: "I'm excited to reach out about",
+    Enthusiastic: "I was thrilled to come across",
+    Formal: "I am pleased to submit my application for",
+  };
+  const intro = toneIntro[form.tone] ?? toneIntro.Professional;
+  const skillsLine = form.skills ? `My core toolkit — ${form.skills} — maps directly to the responsibilities outlined in your job description.` : "";
+  return `${intro} the ${form.title} role at ${form.company}. As a ${form.level} engineer, I bring a track record of shipping production-grade products that improve user engagement, performance, and team velocity.\n\n${skillsLine}\n\nIn my current role I have:\n• Built and shipped customer-facing features that increased engagement by 35%.\n• Improved page performance by 40% through code-splitting and caching strategies.\n• Partnered with design, product, and backend teams to deliver on aggressive roadmaps.\n\nWhat draws me to ${form.company} is your commitment to building products that genuinely matter. I would love the opportunity to contribute to that mission and discuss how my background aligns with the team's needs.\n\nThank you for your time and consideration.`;
+}
+
 function CoverLetterPage() {
   const [form, setForm] = useState({ title: "Frontend Developer", company: "TechNova Inc.", jd: "We are looking for a Frontend Developer with experience in React, JavaScript, TypeScript, Next.js and modern frontend tools...", tone: "Professional", level: "Mid-level (2-5 years)", skills: "React, JavaScript, TypeScript, Next.js, Tailwind CSS" });
+  const [version, setVersion] = useState(0);
+  const body = useMemo(() => buildLetter(form), [form, version]);
+
+  const generate = () => {
+    if (!form.title.trim() || !form.company.trim() || form.jd.trim().length < 40) {
+      toast.error("Fill in title, company, and a longer JD (40+ chars).");
+      return;
+    }
+    setVersion(v => v + 1);
+    toast.success("Cover letter generated");
+  };
+  const copy = async () => { try { await navigator.clipboard.writeText(body); toast.success("Cover letter copied"); } catch { toast.error("Copy failed"); } };
+  const download = () => {
+    const blob = new Blob([body], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = `${form.company.replace(/\s+/g,"_")}_Cover_Letter.txt`; a.click();
+    URL.revokeObjectURL(url); toast.success("Cover letter downloaded");
+  };
+  const regenerate = () => { setVersion(v => v + 1); toast.success("Regenerated"); };
+
 
   return (
     <div className="min-h-screen bg-background">
