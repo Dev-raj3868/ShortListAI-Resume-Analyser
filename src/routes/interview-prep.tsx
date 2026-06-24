@@ -200,7 +200,7 @@ function InterviewPrepPage() {
                     ))}
                   </ul>
                   <p className="mt-3 text-sm text-foreground/80">Overall, the Virtual DOM makes React applications faster and more efficient.</p>
-                  <div className="mt-3 text-right"><button className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold text-primary"><Copy className="size-3.5" /> Copy Answer</button></div>
+                  <div className="mt-3 text-right"><button onClick={copyAnswer} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold text-primary hover:bg-secondary/40"><Copy className="size-3.5" /> Copy Answer</button></div>
                 </>
               )}
             </div>
