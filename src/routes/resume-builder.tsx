@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { Monitor, Smartphone, Minus, Plus, LayoutGrid, Eye, Award, Check, FileText, Sparkles, Lightbulb, Save, Download, Copy, ArrowRight, RefreshCw, ChevronRight, Lock } from "lucide-react";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { SiteFooter } from "@/components/SiteFooter";
+import { downloadPdf, downloadDocx, resumeToPlainText } from "@/lib/resume-export";
+import type { OptimizedResume } from "@/lib/analyzer.functions";
 
 export const Route = createFileRoute("/resume-builder")({
   head: () => ({ meta: [
@@ -16,12 +18,42 @@ export const Route = createFileRoute("/resume-builder")({
 });
 
 const sections = ["Personal Info", "Summary", "Experience", "Education", "Skills", "Projects", "Certifications", "Achievements", "Additional"];
+const DRAFT_KEY = "shortlistai_resume_draft";
 
 function ResumeBuilderPage() {
   const [active, setActive] = useState(0);
   const [device, setDevice] = useState<"d" | "m">("d");
   const [zoom, setZoom] = useState(100);
-  const [form, setForm] = useState({ name: "John Doe", email: "john.doe@email.com", phone: "+1 (123) 456-7890", location: "San Francisco, CA, USA", linkedin: "linkedin.com/in/johndoe", website: "johndoe.dev", headline: "Frontend Developer | React | TypeScript | Next.js" });
+  const [form, setForm] = useState(() => {
+    if (typeof window !== "undefined") {
+      try { const s = localStorage.getItem(DRAFT_KEY); if (s) return JSON.parse(s); } catch { /* ignore */ }
+    }
+    return { name: "John Doe", email: "john.doe@email.com", phone: "+1 (123) 456-7890", location: "San Francisco, CA, USA", linkedin: "linkedin.com/in/johndoe", website: "johndoe.dev", headline: "Frontend Developer | React | TypeScript | Next.js" };
+  });
+
+  const buildResume = (): OptimizedResume => ({
+    name: form.name || "Your Name",
+    title: form.headline?.split("|")[0]?.trim() || "Professional",
+    contact: [form.email, form.phone, form.location, form.linkedin, form.website].filter(Boolean).join(" | "),
+    summary: `${form.headline}. Results-driven professional based in ${form.location} with a track record of shipping high-impact products.`,
+    skills: ["React","Next.js","TypeScript","JavaScript (ES6+)","HTML5","CSS3 / Tailwind","Node.js","REST APIs","Git / GitHub"],
+    experience: [{ role: "Senior Frontend Developer", company: "TechNova Inc.", period: "Jan 2022 — Present", bullets: [
+      "Built and maintained scalable web applications using React, Next.js, and TypeScript.",
+      "Improved performance by 35% with code splitting and lazy loading.",
+      "Mentored 4 engineers and led front-end architecture decisions.",
+    ]}],
+    projects: [{ name: "Portfolio Website", description: "Built with Next.js, Tailwind CSS, and Framer Motion.", bullets: ["100/100 Lighthouse score","Deployed on Vercel with edge caching"] }],
+    education: [{ degree: "B.Sc. in Computer Science", school: "University of California", period: "2016 — 2020" }],
+  });
+
+  const saveDraft = () => {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(form)); toast.success("Draft saved locally"); }
+    catch { toast.error("Could not save draft"); }
+  };
+  const exportPdf = async () => { try { await downloadPdf(buildResume()); toast.success("PDF downloaded"); } catch (e) { toast.error("PDF failed", { description: e instanceof Error ? e.message : undefined }); } };
+  const exportDocx = async () => { try { await downloadDocx(buildResume()); toast.success("DOCX downloaded"); } catch (e) { toast.error("DOCX failed", { description: e instanceof Error ? e.message : undefined }); } };
+  const copyContent = async () => { try { await navigator.clipboard.writeText(resumeToPlainText(buildResume())); toast.success("Resume copied to clipboard"); } catch { toast.error("Copy failed"); } };
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -125,17 +157,18 @@ function ResumeBuilderPage() {
         {/* Action bar */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-border bg-white p-4 shadow-sm">
           {[
-            { i: Save, t: "Save Draft" },
-            { i: FileText, t: "Download PDF", color: "text-rose-500" },
-            { i: FileText, t: "Download DOCX", color: "text-primary" },
-            { i: Copy, t: "Copy Content" },
+            { i: Save, t: "Save Draft", onClick: saveDraft },
+            { i: FileText, t: "Download PDF", color: "text-rose-500", onClick: exportPdf },
+            { i: FileText, t: "Download DOCX", color: "text-primary", onClick: exportDocx },
+            { i: Copy, t: "Copy Content", onClick: copyContent },
           ].map(b => (
-            <button key={b.t} className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold hover:bg-secondary/40 transition">
+            <button key={b.t} onClick={b.onClick} className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold hover:bg-secondary/40 transition">
               <b.i className={`size-4 ${b.color || "text-foreground/70"}`} /> {b.t}
             </button>
           ))}
-          <button className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-md">ATS Check <ArrowRight className="size-4" /></button>
+          <Link to="/analyzer" className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-md">ATS Check <ArrowRight className="size-4" /></Link>
         </div>
+
 
         {/* Footer card */}
         <section className="mt-8 rounded-3xl border border-border bg-secondary/30 p-5 sm:p-7">

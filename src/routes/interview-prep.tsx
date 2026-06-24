@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { User, MessageSquare, Layers, Target, Briefcase, Award, BarChart3, Settings, Edit3, Search, Bookmark, CheckCircle2, ArrowLeft, ArrowRight, Copy, Lightbulb, Trophy } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { User, MessageSquare, Layers, Target, Briefcase, Award, BarChart3, Settings, Edit3, Search, Bookmark, BookmarkCheck, CheckCircle2, ArrowLeft, ArrowRight, Copy, Lightbulb, Trophy } from "lucide-react";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { SiteFooter } from "@/components/SiteFooter";
 
@@ -20,14 +21,31 @@ const QUESTIONS: Q[] = [
     answer: "The Virtual DOM (VDOM) is a lightweight JavaScript representation of the actual DOM. When a component's state or props change, React doesn't update the real DOM immediately. Instead, it creates a new virtual DOM tree and compares it with the previous one using a process called reconciliation (diffing algorithm). React then identifies the minimum number of changes needed and updates only those parts in the real DOM.",
     key: ["VDOM is a JS object, not the real DOM.","React uses diffing algorithm to compare changes.","Only minimal updates are applied to real DOM.","Leads to better performance and user experience."],
     tips: ["Explain with example if possible.","Mention reconciliation and diffing.","Highlight performance benefits."] },
-  { id: 2, q: "What are React hooks? Name some commonly used hooks.", cat: "Technical" },
-  { id: 3, q: "How do you handle state management in a large React application?", cat: "Technical" },
-  { id: 4, q: "Tell me about a challenging project you worked on.", cat: "Behavioral" },
-  { id: 5, q: "How do you handle tight deadlines and pressure?", cat: "Behavioral" },
-  { id: 6, q: "Why do you want to work at our company?", cat: "HR" },
-  { id: 7, q: "Where do you see yourself in the next 5 years?", cat: "HR" },
-  { id: 8, q: "Design a system for a real-time chat application.", cat: "System Design" },
+  { id: 2, q: "What are React hooks? Name some commonly used hooks.", cat: "Technical",
+    answer: "Hooks are functions that let function components use React features like state and lifecycle. The most common are useState (local state), useEffect (side effects), useMemo / useCallback (memoization), useRef (mutable refs), useContext (read context), and useReducer (complex state).",
+    key: ["Hooks are function-component only.","Always called at the top level.","Replaces most class-component patterns."],
+    tips: ["Name 4-5 hooks with one-line use cases.","Mention custom hooks for reuse."] },
+  { id: 3, q: "How do you handle state management in a large React application?", cat: "Technical",
+    answer: "Start small: colocate state with the component that uses it. Lift state up only when shared. For server data use TanStack Query or RTK Query. For complex client state use Zustand, Jotai, or Redux Toolkit. Avoid prop-drilling with Context for cross-cutting concerns like auth or theme.",
+    key: ["Server state ≠ client state.","Pick the lightest tool that fits.","Avoid premature global state."] },
+  { id: 4, q: "Tell me about a challenging project you worked on.", cat: "Behavioral",
+    answer: "Use STAR: Situation, Task, Action, Result. Pick a project with real ambiguity or pressure. Describe what was at stake, the specific actions you owned, and quantify the result (revenue, latency, users, time saved).",
+    key: ["Use the STAR framework.","Quantify the outcome.","Own your specific contribution."],
+    tips: ["Practice 2-3 stories in advance.","Keep it under 2 minutes."] },
+  { id: 5, q: "How do you handle tight deadlines and pressure?", cat: "Behavioral",
+    answer: "Break the work into small, prioritized chunks. Communicate trade-offs early — what can be cut, what must ship. Protect focus time, push back on scope, and over-communicate progress so stakeholders aren't surprised.",
+    key: ["Prioritize ruthlessly.","Communicate trade-offs early.","Protect deep-work time."] },
+  { id: 6, q: "Why do you want to work at our company?", cat: "HR",
+    answer: "Tie three things together: (1) something specific about the product or mission, (2) something about the team or engineering culture you've researched, and (3) how the role advances your own growth trajectory.",
+    key: ["Be specific — name a product, blog post, or value.","Show two-way fit.","Avoid generic praise."] },
+  { id: 7, q: "Where do you see yourself in the next 5 years?", cat: "HR",
+    answer: "Frame growth in terms of impact, not titles. Talk about the kinds of problems you want to solve, the depth or breadth you want to develop, and how this role is a natural step in that arc.",
+    key: ["Focus on impact, not titles.","Tie back to the current role."] },
+  { id: 8, q: "Design a system for a real-time chat application.", cat: "System Design",
+    answer: "Clarify scope first (1-1 vs group, scale, history). Use WebSockets via a gateway service. Store messages in a write-optimized DB (Cassandra / DynamoDB) and a search index for retrieval. Use Redis pub/sub for fan-out across gateway nodes. Push notifications via FCM/APNs for offline users.",
+    key: ["Clarify requirements before drawing boxes.","Separate gateway / storage / fan-out.","Address offline + scale explicitly."] },
 ];
+
 
 const CATS = [
   { name: "All Questions", count: 20 },
@@ -44,11 +62,30 @@ function InterviewPrepPage() {
   const [activeCat, setActiveCat] = useState("All Questions");
   const [active, setActive] = useState(0);
   const [search, setSearch] = useState("");
+  const [bookmarks, setBookmarks] = useState<number[]>([]);
+
+  useEffect(() => {
+    try { const s = localStorage.getItem("shortlistai_bookmarks"); if (s) setBookmarks(JSON.parse(s)); } catch { /* ignore */ }
+  }, []);
 
   const filtered = useMemo(() => {
     return QUESTIONS.filter(q => (activeCat === "All Questions" || q.cat === activeCat) && (!search || q.q.toLowerCase().includes(search.toLowerCase())));
   }, [activeCat, search]);
   const current = filtered[active] ?? QUESTIONS[0];
+  const isBookmarked = bookmarks.includes(current.id);
+
+  const toggleBookmark = () => {
+    const next = isBookmarked ? bookmarks.filter(b => b !== current.id) : [...bookmarks, current.id];
+    setBookmarks(next);
+    try { localStorage.setItem("shortlistai_bookmarks", JSON.stringify(next)); } catch { /* ignore */ }
+    toast.success(isBookmarked ? "Bookmark removed" : "Bookmarked");
+  };
+  const copyAnswer = async () => {
+    if (!current.answer) { toast.error("No answer yet"); return; }
+    try { await navigator.clipboard.writeText(current.answer); toast.success("Answer copied"); }
+    catch { toast.error("Copy failed"); }
+  };
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -147,7 +184,7 @@ function InterviewPrepPage() {
           <div className="rounded-2xl border border-border bg-white p-5 sm:p-7 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{current.cat}</span>
-              <button className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-2 text-xs font-semibold"><Bookmark className="size-3.5" /> Bookmark</button>
+              <button onClick={toggleBookmark} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${isBookmarked ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-white"}`}>{isBookmarked ? <BookmarkCheck className="size-3.5" /> : <Bookmark className="size-3.5" />} {isBookmarked ? "Bookmarked" : "Bookmark"}</button>
             </div>
             <h2 className="mt-3 text-lg sm:text-xl font-bold">{current.q}</h2>
 
@@ -163,7 +200,7 @@ function InterviewPrepPage() {
                     ))}
                   </ul>
                   <p className="mt-3 text-sm text-foreground/80">Overall, the Virtual DOM makes React applications faster and more efficient.</p>
-                  <div className="mt-3 text-right"><button className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold text-primary"><Copy className="size-3.5" /> Copy Answer</button></div>
+                  <div className="mt-3 text-right"><button onClick={copyAnswer} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold text-primary hover:bg-secondary/40"><Copy className="size-3.5" /> Copy Answer</button></div>
                 </>
               )}
             </div>

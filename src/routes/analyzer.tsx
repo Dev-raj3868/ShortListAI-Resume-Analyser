@@ -2,13 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import {
   Upload, FileText, Sparkles, AlertTriangle, CheckCircle2, XCircle,
   Loader2, Download, Copy, Wand2, FileCheck2, Target, Eye, Gauge,
   ShieldCheck, Search, UserSearch, Lightbulb, Wrench, GitCompareArrows,
-  BarChart3, ScrollText, X,
+  BarChart3, ScrollText, X, RefreshCw, Link2, FileDown,
 } from "lucide-react";
-import { extractTextFromFile } from "@/lib/resume-parser";
+import { extractTextFromFile, ResumeParseError } from "@/lib/resume-parser";
 import { analyzeResume, generateOptimizedResume, type AnalysisResult, type OptimizedResume } from "@/lib/analyzer.functions";
 import { downloadPdf, downloadDocx, resumeToPlainText } from "@/lib/resume-export";
 import { SiteNavbar } from "@/components/SiteNavbar";
@@ -38,30 +39,43 @@ function AnalyzerPage() {
   const [resumeSize, setResumeSize] = useState(0);
   const [jd, setJd] = useState("");
   const [stage, setStage] = useState<Stage>("upload");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ msg: string; hint?: string } | null>(null);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [generated, setGenerated] = useState<OptimizedResume | null>(null);
   const [generating, setGenerating] = useState(false);
   const [open, setOpen] = useState(false);
+  const [lastFile, setLastFile] = useState<File | null>(null);
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, []);
 
   const onFile = useCallback(async (file: File) => {
     setError(null);
+    setLastFile(file);
     try {
       const text = await extractTextFromFile(file);
-      if (!text || text.length < 50) throw new Error("Could not extract enough text from this file.");
       setResumeText(text);
       setResumeName(file.name);
       setResumeSize(file.size);
+      toast.success("Resume uploaded", { description: `${file.name} • ${(file.size/1024).toFixed(0)} KB` });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to read file.");
+      if (e instanceof ResumeParseError) {
+        setError({ msg: e.message, hint: e.hint });
+      } else {
+        setError({ msg: e instanceof Error ? e.message : "Failed to read file.", hint: "Try a different PDF or DOCX." });
+      }
+      toast.error("Couldn't read file");
     }
   }, []);
 
+  const retryFile = () => { if (lastFile) onFile(lastFile); };
+
   const runAnalysis = async () => {
     if (!resumeText || !jd.trim()) {
-      setError("Please upload a resume and paste a job description.");
+      setError({ msg: "Please upload a resume and paste a job description.", hint: "Both are required to produce an accurate ATS score." });
+      return;
+    }
+    if (jd.trim().length < 80) {
+      setError({ msg: "Job description is too short.", hint: "Paste the full JD (responsibilities + requirements) for better results." });
       return;
     }
     setError(null);
@@ -73,24 +87,62 @@ function AnalyzerPage() {
       setStage("results");
       setOpen(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Analysis failed. Please try again.");
+      setError({ msg: e instanceof Error ? e.message : "Analysis failed. Please try again.", hint: "Our AI might be busy. Wait a moment and retry." });
       setStage("upload");
+      toast.error("Analysis failed");
     }
   };
 
-  const runGenerate = async () => {
+  const runGenerate = async (): Promise<OptimizedResume | null> => {
+    if (generated) return generated;
     setGenerating(true);
     setError(null);
     try {
       const r = await generateFn({ data: { resume: resumeText, jobDescription: jd } });
       setGenerated(r);
       setTimeout(() => document.getElementById("generated-resume")?.scrollIntoView({ behavior: "smooth" }), 100);
+      return r;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Generation failed.");
+      toast.error("Could not generate resume", { description: e instanceof Error ? e.message : undefined });
+      return null;
     } finally {
       setGenerating(false);
     }
   };
+
+  const handleShare = async () => {
+    const text = result ? `My ShortlistAI ATS Score: ${result.atsScore}/100 — ${result.recruiterVerdict.shortlisted ? "Likely Shortlisted" : "Needs work"}` : "ShortlistAI";
+    const url = location.origin + "/analyzer";
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "ShortlistAI", text, url });
+        toast.success("Shared");
+      } else {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        toast.success("Link copied to clipboard");
+      }
+    } catch {
+      try {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        toast.success("Link copied to clipboard");
+      } catch { toast.error("Could not copy link"); }
+    }
+  };
+
+  const handleSavePdf = async () => {
+    const r = generated ?? (await runGenerate());
+    if (!r) return;
+    try { await downloadPdf(r); toast.success("PDF downloaded"); }
+    catch (e) { toast.error("PDF download failed", { description: e instanceof Error ? e.message : undefined }); }
+  };
+
+  const handleSaveDocx = async () => {
+    const r = generated ?? (await runGenerate());
+    if (!r) return;
+    try { await downloadDocx(r); toast.success("DOCX downloaded"); }
+    catch (e) { toast.error("DOCX download failed", { description: e instanceof Error ? e.message : undefined }); }
+  };
+
 
   const insights = [
     { icon: ShieldCheck, color: "text-emerald-500 bg-emerald-50", title: "ATS Score", desc: "Get your resume ATS compatibility score." },
@@ -137,12 +189,32 @@ function AnalyzerPage() {
           <JDCard value={jd} onChange={setJd} />
         </section>
 
-        {error && (
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-            <AlertTriangle className="size-5 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+              className="mt-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+              role="alert"
+            >
+              <AlertTriangle className="size-5 shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold">{error.msg}</div>
+                {error.hint && <div className="mt-1 text-xs text-destructive/80">{error.hint}</div>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {lastFile && (
+                    <button onClick={retryFile} className="inline-flex items-center gap-1.5 rounded-md bg-destructive/10 hover:bg-destructive/15 px-3 py-1.5 text-xs font-semibold">
+                      <RefreshCw className="size-3.5" /> Retry upload
+                    </button>
+                  )}
+                  <button onClick={() => setError(null)} className="inline-flex items-center gap-1.5 rounded-md border border-destructive/30 px-3 py-1.5 text-xs font-semibold">
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
 
         {/* Analyze CTA */}
         <div className="mt-6 flex flex-col items-center">
@@ -222,36 +294,31 @@ function AnalyzerPage() {
 
       {/* Results Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto p-0 gap-0 sm:rounded-3xl [&>button]:hidden">
-          <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-3 border-b border-border bg-white/95 backdrop-blur px-5 sm:px-8 py-4 sm:py-5 rounded-t-3xl">
+        <DialogContent
+          className="max-w-5xl w-[calc(100vw-1rem)] max-h-[92vh] overflow-y-auto p-0 gap-0 sm:rounded-3xl rounded-2xl [&>button]:hidden"
+          onOpenAutoFocus={(e) => { e.preventDefault(); }}
+        >
+          <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-3 border-b border-border bg-white/95 backdrop-blur px-4 sm:px-8 py-3 sm:py-5 sm:rounded-t-3xl rounded-t-2xl">
             <div className="min-w-0">
-              <h2 className="text-lg sm:text-2xl font-bold">ATS Scan Results</h2>
-              <p className="mt-1 text-xs sm:text-sm text-muted-foreground">Review the full analysis below. Close this window to start a new upload.</p>
+              <h2 className="text-base sm:text-2xl font-bold">ATS Scan Results</h2>
+              <p className="mt-0.5 text-[11px] sm:text-sm text-muted-foreground">Press <kbd className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-semibold">Esc</kbd> to close.</p>
             </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                onClick={async () => {
-                  const text = result ? `My ShortlistAI ATS Score: ${result.atsScore}/100` : "ShortlistAI";
-                  if (navigator.share) { try { await navigator.share({ title: "ShortlistAI", text, url: location.href }); } catch { /* ignore */ } }
-                  else { try { await navigator.clipboard.writeText(`${text} — ${location.href}`); } catch { /* ignore */ } }
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-2 text-xs font-semibold hover:bg-secondary/40 transition"
-                aria-label="Share results"
-              >
-                <Copy className="size-3.5" /> Share
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button onClick={handleShare} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-2 text-xs font-semibold hover:bg-secondary/40 transition" aria-label="Copy share link">
+                <Link2 className="size-3.5" /> Share
               </button>
-              <button
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-2 text-xs font-semibold hover:bg-secondary/40 transition"
-                aria-label="Download report"
-              >
-                <Download className="size-3.5" /> Save PDF
+              <button onClick={handleSavePdf} disabled={generating} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-2 text-xs font-semibold hover:bg-secondary/40 transition disabled:opacity-60" aria-label="Save as PDF">
+                {generating ? <Loader2 className="size-3.5 animate-spin" /> : <FileDown className="size-3.5" />} Save PDF
+              </button>
+              <button onClick={handleSaveDocx} disabled={generating} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-2 text-xs font-semibold hover:bg-secondary/40 transition disabled:opacity-60" aria-label="Save as DOCX">
+                {generating ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />} DOCX
               </button>
               <DialogClose className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-xs font-semibold hover:bg-secondary/70 transition" aria-label="Close dialog">
-                Close <X className="size-3.5" />
+                <X className="size-3.5" />
               </DialogClose>
             </div>
           </div>
+
 
           <div className="p-6 sm:p-8 space-y-8">
             {result && (
