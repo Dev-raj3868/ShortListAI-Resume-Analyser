@@ -39,30 +39,43 @@ function AnalyzerPage() {
   const [resumeSize, setResumeSize] = useState(0);
   const [jd, setJd] = useState("");
   const [stage, setStage] = useState<Stage>("upload");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ msg: string; hint?: string } | null>(null);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [generated, setGenerated] = useState<OptimizedResume | null>(null);
   const [generating, setGenerating] = useState(false);
   const [open, setOpen] = useState(false);
+  const [lastFile, setLastFile] = useState<File | null>(null);
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, []);
 
   const onFile = useCallback(async (file: File) => {
     setError(null);
+    setLastFile(file);
     try {
       const text = await extractTextFromFile(file);
-      if (!text || text.length < 50) throw new Error("Could not extract enough text from this file.");
       setResumeText(text);
       setResumeName(file.name);
       setResumeSize(file.size);
+      toast.success("Resume uploaded", { description: `${file.name} • ${(file.size/1024).toFixed(0)} KB` });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to read file.");
+      if (e instanceof ResumeParseError) {
+        setError({ msg: e.message, hint: e.hint });
+      } else {
+        setError({ msg: e instanceof Error ? e.message : "Failed to read file.", hint: "Try a different PDF or DOCX." });
+      }
+      toast.error("Couldn't read file");
     }
   }, []);
 
+  const retryFile = () => { if (lastFile) onFile(lastFile); };
+
   const runAnalysis = async () => {
     if (!resumeText || !jd.trim()) {
-      setError("Please upload a resume and paste a job description.");
+      setError({ msg: "Please upload a resume and paste a job description.", hint: "Both are required to produce an accurate ATS score." });
+      return;
+    }
+    if (jd.trim().length < 80) {
+      setError({ msg: "Job description is too short.", hint: "Paste the full JD (responsibilities + requirements) for better results." });
       return;
     }
     setError(null);
@@ -74,24 +87,62 @@ function AnalyzerPage() {
       setStage("results");
       setOpen(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Analysis failed. Please try again.");
+      setError({ msg: e instanceof Error ? e.message : "Analysis failed. Please try again.", hint: "Our AI might be busy. Wait a moment and retry." });
       setStage("upload");
+      toast.error("Analysis failed");
     }
   };
 
-  const runGenerate = async () => {
+  const runGenerate = async (): Promise<OptimizedResume | null> => {
+    if (generated) return generated;
     setGenerating(true);
     setError(null);
     try {
       const r = await generateFn({ data: { resume: resumeText, jobDescription: jd } });
       setGenerated(r);
       setTimeout(() => document.getElementById("generated-resume")?.scrollIntoView({ behavior: "smooth" }), 100);
+      return r;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Generation failed.");
+      toast.error("Could not generate resume", { description: e instanceof Error ? e.message : undefined });
+      return null;
     } finally {
       setGenerating(false);
     }
   };
+
+  const handleShare = async () => {
+    const text = result ? `My ShortlistAI ATS Score: ${result.atsScore}/100 — ${result.recruiterVerdict.shortlisted ? "Likely Shortlisted" : "Needs work"}` : "ShortlistAI";
+    const url = location.origin + "/analyzer";
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "ShortlistAI", text, url });
+        toast.success("Shared");
+      } else {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        toast.success("Link copied to clipboard");
+      }
+    } catch {
+      try {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        toast.success("Link copied to clipboard");
+      } catch { toast.error("Could not copy link"); }
+    }
+  };
+
+  const handleSavePdf = async () => {
+    const r = generated ?? (await runGenerate());
+    if (!r) return;
+    try { await downloadPdf(r); toast.success("PDF downloaded"); }
+    catch (e) { toast.error("PDF download failed", { description: e instanceof Error ? e.message : undefined }); }
+  };
+
+  const handleSaveDocx = async () => {
+    const r = generated ?? (await runGenerate());
+    if (!r) return;
+    try { await downloadDocx(r); toast.success("DOCX downloaded"); }
+    catch (e) { toast.error("DOCX download failed", { description: e instanceof Error ? e.message : undefined }); }
+  };
+
 
   const insights = [
     { icon: ShieldCheck, color: "text-emerald-500 bg-emerald-50", title: "ATS Score", desc: "Get your resume ATS compatibility score." },
