@@ -184,7 +184,7 @@ function InterviewPrepPage() {
           <div className="rounded-2xl border border-border bg-white p-5 sm:p-7 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{current.cat}</span>
-              <button className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-2 text-xs font-semibold"><Bookmark className="size-3.5" /> Bookmark</button>
+              <button onClick={toggleBookmark} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${isBookmarked ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-white"}`}>{isBookmarked ? <BookmarkCheck className="size-3.5" /> : <Bookmark className="size-3.5" />} {isBookmarked ? "Bookmarked" : "Bookmark"}</button>
             </div>
             <h2 className="mt-3 text-lg sm:text-xl font-bold">{current.q}</h2>
 
