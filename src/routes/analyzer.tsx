@@ -189,12 +189,32 @@ function AnalyzerPage() {
           <JDCard value={jd} onChange={setJd} />
         </section>
 
-        {error && (
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-            <AlertTriangle className="size-5 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+              className="mt-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+              role="alert"
+            >
+              <AlertTriangle className="size-5 shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold">{error.msg}</div>
+                {error.hint && <div className="mt-1 text-xs text-destructive/80">{error.hint}</div>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {lastFile && (
+                    <button onClick={retryFile} className="inline-flex items-center gap-1.5 rounded-md bg-destructive/10 hover:bg-destructive/15 px-3 py-1.5 text-xs font-semibold">
+                      <RefreshCw className="size-3.5" /> Retry upload
+                    </button>
+                  )}
+                  <button onClick={() => setError(null)} className="inline-flex items-center gap-1.5 rounded-md border border-destructive/30 px-3 py-1.5 text-xs font-semibold">
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
 
         {/* Analyze CTA */}
         <div className="mt-6 flex flex-col items-center">
