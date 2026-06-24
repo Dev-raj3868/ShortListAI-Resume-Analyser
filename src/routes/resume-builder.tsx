@@ -157,17 +157,18 @@ function ResumeBuilderPage() {
         {/* Action bar */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-border bg-white p-4 shadow-sm">
           {[
-            { i: Save, t: "Save Draft" },
-            { i: FileText, t: "Download PDF", color: "text-rose-500" },
-            { i: FileText, t: "Download DOCX", color: "text-primary" },
-            { i: Copy, t: "Copy Content" },
+            { i: Save, t: "Save Draft", onClick: saveDraft },
+            { i: FileText, t: "Download PDF", color: "text-rose-500", onClick: exportPdf },
+            { i: FileText, t: "Download DOCX", color: "text-primary", onClick: exportDocx },
+            { i: Copy, t: "Copy Content", onClick: copyContent },
           ].map(b => (
-            <button key={b.t} className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold hover:bg-secondary/40 transition">
+            <button key={b.t} onClick={b.onClick} className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold hover:bg-secondary/40 transition">
               <b.i className={`size-4 ${b.color || "text-foreground/70"}`} /> {b.t}
             </button>
           ))}
-          <button className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-md">ATS Check <ArrowRight className="size-4" /></button>
+          <Link to="/analyzer" className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-md">ATS Check <ArrowRight className="size-4" /></Link>
         </div>
+
 
         {/* Footer card */}
         <section className="mt-8 rounded-3xl border border-border bg-secondary/30 p-5 sm:p-7">
