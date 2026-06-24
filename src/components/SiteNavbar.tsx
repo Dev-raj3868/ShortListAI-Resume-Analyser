@@ -14,12 +14,11 @@ export function SiteNavbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const links: { to: string; href?: string; label: string; badge?: string }[] = [
-    { to: "/features", label: "Features" },
-    { to: "/how-it-works", label: "How It Works" },
     { to: "/analyzer", label: "Resume Analyzer" },
+    { to: "/resume-builder", label: "Resume Builder" },
+    { to: "/cover-letter", label: "Cover Letter" },
     { to: "/interview-prep", label: "Interview Prep" },
     { to: "/pricing", label: "Pricing", badge: "Free Forever" },
-    { to: "/", href: "/#faq", label: "FAQ" },
     { to: "/about", label: "About" },
     { to: "/contact", label: "Contact" },
   ];
