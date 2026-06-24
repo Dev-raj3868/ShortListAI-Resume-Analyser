@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { User, MessageSquare, Layers, Target, Briefcase, Award, BarChart3, Settings, Edit3, Search, Bookmark, CheckCircle2, ArrowLeft, ArrowRight, Copy, Lightbulb, Trophy } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { User, MessageSquare, Layers, Target, Briefcase, Award, BarChart3, Settings, Edit3, Search, Bookmark, BookmarkCheck, CheckCircle2, ArrowLeft, ArrowRight, Copy, Lightbulb, Trophy } from "lucide-react";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { SiteFooter } from "@/components/SiteFooter";
 
