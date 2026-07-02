@@ -117,8 +117,8 @@ function ResumeBuilderPage() {
     projects: resume.projects,
     education: resume.education,
   });
-  const onPDF = async () => { try { await downloadPdf(toOptimized(), `${resume.personal.name.replace(/\s+/g, "_")}_Resume.pdf`); toast.success("PDF downloaded"); } catch { toast.error("Failed to export PDF"); } };
-  const onDOCX = async () => { try { await downloadDocx(toOptimized(), `${resume.personal.name.replace(/\s+/g, "_")}_Resume.docx`); toast.success("DOCX downloaded"); } catch { toast.error("Failed to export DOCX"); } };
+  const onPDF = async () => { try { await downloadPdf(toOptimized()); toast.success("PDF downloaded"); } catch { toast.error("Failed to export PDF"); } };
+  const onDOCX = async () => { try { await downloadDocx(toOptimized()); toast.success("DOCX downloaded"); } catch { toast.error("Failed to export DOCX"); } };
   const onCopy = async () => { try { await navigator.clipboard.writeText(resumeToPlainText(toOptimized())); toast.success("Copied to clipboard"); } catch { toast.error("Copy failed"); } };
   const onPrint = () => window.print();
   const saveDraft = () => { toast.success("Draft saved"); };
