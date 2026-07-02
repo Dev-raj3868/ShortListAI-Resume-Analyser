@@ -1,0 +1,12 @@
+export { default as ModernProfessional } from "./ModernProfessional";
+export { default as Executive } from "./Executive";
+export { default as Minimal } from "./Minimal";
+export { default as Harvard } from "./Harvard";
+export { default as Classic } from "./Classic";
+export { default as SidebarBlue } from "./SidebarBlue";
+export { default as SidebarGreen } from "./SidebarGreen";
+export { default as Timeline } from "./Timeline";
+export { default as Creative } from "./Creative";
+export { default as Tech } from "./Tech";
+export { templates, getTemplate } from "./TemplateRegistry";
+export type { TemplateProps, TemplateComponent } from "./types";
