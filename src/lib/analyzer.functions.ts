@@ -1,11 +1,30 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader, getRequestHost } from "@tanstack/react-start/server";
 
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODEL = "google/gemini-2.5-flash";
 
+function assertSameOrigin(): void {
+  const host = getRequestHost();
+  const source = getRequestHeader("origin") ?? getRequestHeader("referer");
+  if (!source || !host) {
+    throw new Error("Forbidden");
+  }
+  try {
+    const url = new URL(source);
+    if (url.host !== host) throw new Error("Forbidden");
+  } catch {
+    throw new Error("Forbidden");
+  }
+}
+
+
 async function callAI(messages: Array<{ role: string; content: string }>, jsonMode = false): Promise<string> {
   const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) throw new Error("LOVABLE_API_KEY is not set");
+  if (!apiKey) {
+    console.error("LOVABLE_API_KEY is not set");
+    throw new Error("AI analysis is temporarily unavailable. Please try again later.");
+  }
 
   const body: Record<string, unknown> = { model: MODEL, messages };
   if (jsonMode) body.response_format = { type: "json_object" };
@@ -21,7 +40,11 @@ async function callAI(messages: Array<{ role: string; content: string }>, jsonMo
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`AI Gateway error ${res.status}: ${text.slice(0, 300)}`);
+    console.error(`AI Gateway error ${res.status}: ${text}`);
+    if (res.status === 429) {
+      throw new Error("Too many requests. Please wait a moment and try again.");
+    }
+    throw new Error("AI analysis failed. Please try again later.");
   }
   const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
   return data.choices?.[0]?.message?.content ?? "";
@@ -51,6 +74,7 @@ export const analyzeResume = createServerFn({ method: "POST" })
     };
   })
   .handler(async ({ data }): Promise<AnalysisResult> => {
+    assertSameOrigin();
     const system = `You are an elite ATS resume analyzer and senior tech recruiter. You return ONLY valid JSON matching the exact schema requested. Be honest, specific, and brutal where needed — your job is to maximize the candidate's shortlist probability.`;
 
     const user = `Analyze this resume against the job description.
@@ -114,6 +138,7 @@ export const generateOptimizedResume = createServerFn({ method: "POST" })
     };
   })
   .handler(async ({ data }): Promise<OptimizedResume> => {
+    assertSameOrigin();
     const system = `You are an expert resume writer. You rewrite resumes to maximize ATS scores and recruiter shortlisting while staying truthful to the candidate's actual experience. Return ONLY valid JSON.`;
 
     const user = `Rewrite this resume to be ATS-optimized for the target job. Naturally weave in keywords from the JD. Quantify achievements. Keep everything truthful — do not invent companies, degrees, or roles. Improve phrasing, structure, and keyword density.
