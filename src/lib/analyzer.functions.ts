@@ -138,6 +138,7 @@ export const generateOptimizedResume = createServerFn({ method: "POST" })
     };
   })
   .handler(async ({ data }): Promise<OptimizedResume> => {
+    assertSameOrigin();
     const system = `You are an expert resume writer. You rewrite resumes to maximize ATS scores and recruiter shortlisting while staying truthful to the candidate's actual experience. Return ONLY valid JSON.`;
 
     const user = `Rewrite this resume to be ATS-optimized for the target job. Naturally weave in keywords from the JD. Quantify achievements. Keep everything truthful — do not invent companies, degrees, or roles. Improve phrasing, structure, and keyword density.
