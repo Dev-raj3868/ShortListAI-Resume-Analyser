@@ -1,11 +1,31 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, getRequest } from "@tanstack/react-start";
 
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODEL = "google/gemini-2.5-flash";
 
+function assertSameOrigin(): void {
+  const req = getRequest();
+  const host = req.headers.get("host");
+  const origin = req.headers.get("origin");
+  const referer = req.headers.get("referer");
+  const source = origin ?? referer;
+  if (!source || !host) {
+    throw new Error("Forbidden");
+  }
+  try {
+    const url = new URL(source);
+    if (url.host !== host) throw new Error("Forbidden");
+  } catch {
+    throw new Error("Forbidden");
+  }
+}
+
 async function callAI(messages: Array<{ role: string; content: string }>, jsonMode = false): Promise<string> {
   const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) throw new Error("LOVABLE_API_KEY is not set");
+  if (!apiKey) {
+    console.error("LOVABLE_API_KEY is not set");
+    throw new Error("AI analysis is temporarily unavailable. Please try again later.");
+  }
 
   const body: Record<string, unknown> = { model: MODEL, messages };
   if (jsonMode) body.response_format = { type: "json_object" };
@@ -21,7 +41,11 @@ async function callAI(messages: Array<{ role: string; content: string }>, jsonMo
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`AI Gateway error ${res.status}: ${text.slice(0, 300)}`);
+    console.error(`AI Gateway error ${res.status}: ${text}`);
+    if (res.status === 429) {
+      throw new Error("Too many requests. Please wait a moment and try again.");
+    }
+    throw new Error("AI analysis failed. Please try again later.");
   }
   const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
   return data.choices?.[0]?.message?.content ?? "";
