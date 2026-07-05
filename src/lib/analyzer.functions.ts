@@ -1,14 +1,12 @@
-import { createServerFn, getRequest } from "@tanstack/react-start";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader, getRequestHost } from "@tanstack/react-start/server";
 
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODEL = "google/gemini-2.5-flash";
 
 function assertSameOrigin(): void {
-  const req = getRequest();
-  const host = req.headers.get("host");
-  const origin = req.headers.get("origin");
-  const referer = req.headers.get("referer");
-  const source = origin ?? referer;
+  const host = getRequestHost();
+  const source = getRequestHeader("origin") ?? getRequestHeader("referer");
   if (!source || !host) {
     throw new Error("Forbidden");
   }
@@ -19,6 +17,7 @@ function assertSameOrigin(): void {
     throw new Error("Forbidden");
   }
 }
+
 
 async function callAI(messages: Array<{ role: string; content: string }>, jsonMode = false): Promise<string> {
   const apiKey = process.env.LOVABLE_API_KEY;
