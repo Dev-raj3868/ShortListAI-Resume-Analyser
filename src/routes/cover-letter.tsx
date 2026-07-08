@@ -957,7 +957,7 @@ function EditStage({
               <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">{result.suggestions.length}</span>
             </div>
             <div className="mt-3 space-y-3">
-              {result.suggestions.map((s) => (
+              {result.suggestions.map((s: CoverLetterResult["suggestions"][number]) => (
                 <div key={s.id} className="rounded-xl border border-border p-3">
                   <div className="flex items-center justify-between">
                     <div className="text-sm font-bold">{s.title}</div>
@@ -976,7 +976,7 @@ function EditStage({
             <div className="mt-3">
               <div className="text-xs font-semibold text-slate-500">Matched ({result.matchedKeywords.length})</div>
               <ul className="mt-2 space-y-1.5 text-sm">
-                {result.matchedKeywords.map((k) => (
+                {result.matchedKeywords.map((k: string) => (
                   <li key={k} className="flex items-center gap-2"><CheckCircle2 className="size-4 text-emerald-500" /> {k}</li>
                 ))}
               </ul>
@@ -985,7 +985,7 @@ function EditStage({
               <div className="mt-4">
                 <div className="text-xs font-semibold text-slate-500">Missing ({result.missingKeywords.length})</div>
                 <ul className="mt-2 space-y-1.5 text-sm">
-                  {result.missingKeywords.map((k) => (
+                  {result.missingKeywords.map((k: string) => (
                     <li key={k} className="flex items-center gap-2 text-slate-700"><span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400" /> {k}</li>
                   ))}
                 </ul>
