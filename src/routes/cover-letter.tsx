@@ -871,7 +871,7 @@ function EditStage({
     const before = body.slice(0, s);
     const sel = body.slice(s, e) || "item";
     const after = body.slice(e);
-    const lines = sel.split("\n").map((l, i) => `${typeof prefix === "string" && prefix.includes("%d") ? prefix.replace("%d", String(i + 1)) : prefix}${l}`).join("\n");
+    const lines = String(sel).split("\n").map((l: string, i: number) => `${prefix.includes("%d") ? prefix.replace("%d", String(i + 1)) : prefix}${l}`).join("\n");
     setBody(before + lines + after);
   };
   const printLetter = () => {
