@@ -98,9 +98,15 @@
 }
 
 @utility container-page {
-  max-width: 80rem;
-  margin-inline: auto;
-  padding-inline: 1.5rem;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+@media (max-width: 640px) {
+  .container-page {
+    padding-inline: 0.75rem;
+  }
 }
 
 @utility soft-card {
