@@ -164,9 +164,12 @@ function CoverLetterPage() {
                   newSkill={newSkill}
                   setNewSkill={setNewSkill}
                   onGenerate={generate}
+                  resumeName={resumeName}
+                  resumeText={resumeText}
                 />
               </StageWrap>
             )}
+
             {stage === 2 && (
               <StageWrap key="s2">
                 <GeneratingStage progress={progress} job={job} prefs={prefs} skills={skills} />
