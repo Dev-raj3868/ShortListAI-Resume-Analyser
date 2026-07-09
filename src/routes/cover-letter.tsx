@@ -414,7 +414,34 @@ function StartStage({
         })}
       </div>
 
-      <input ref={fileRef} type="file" accept=".pdf,.docx" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+      <input ref={fileRef} type="file" accept=".pdf,.docx,.txt" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+
+      {parseError && (
+        <div className="mt-6 mx-auto max-w-2xl rounded-2xl border border-rose-200 bg-rose-50 p-4">
+          <div className="flex items-start gap-3">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-rose-100 text-rose-600"><X className="size-4" /></div>
+            <div className="flex-1">
+              <div className="text-sm font-bold text-rose-800">{parseError.msg}</div>
+              {parseError.hint && <div className="mt-0.5 text-xs text-rose-700">{parseError.hint}</div>}
+              <div className="mt-2 flex gap-2">
+                <button onClick={() => fileRef.current?.click()} className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Retry Upload</button>
+                <button onClick={() => { setParseError(null); setSource("scratch"); }} className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700">Continue without resume</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {resumeName && !parsing && !parseError && (
+        <div className="mt-6 mx-auto max-w-2xl rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex items-center gap-3">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-600"><CheckCircle2 className="size-4" /></div>
+          <div className="flex-1">
+            <div className="text-sm font-bold text-emerald-800">Resume attached: {resumeName}</div>
+            <div className="text-xs text-emerald-700">{resumeText.length.toLocaleString()} characters will be used to personalize your letter.</div>
+          </div>
+          <button onClick={() => fileRef.current?.click()} className="rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700">Replace</button>
+        </div>
+      )}
 
       <div className="mt-8 flex justify-center">
         <button
@@ -424,6 +451,7 @@ function StartStage({
           Continue <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </button>
       </div>
+
 
       <section className="mt-10 grid gap-4 rounded-3xl border border-border bg-white p-5 sm:p-6 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
         {[
