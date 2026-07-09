@@ -287,23 +287,29 @@ function StartStage({
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [parsing, setParsing] = useState(false);
+  const [parseError, setParseError] = useState<{ msg: string; hint?: string } | null>(null);
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
     setParsing(true);
+    setParseError(null);
     try {
       const text = await extractTextFromFile(f);
       setResumeText(text);
       setResumeName(f.name);
       setSource("upload");
-      toast.success(`Parsed ${f.name}`);
+      toast.success(`Parsed ${f.name} · ${text.length.toLocaleString()} chars extracted`);
+      setTimeout(() => onNext(), 500);
     } catch (e) {
-      if (e instanceof ResumeParseError) toast.error(e.message);
-      else toast.error("Could not parse file. Try PDF or DOCX under 10MB.");
+      const msg = e instanceof ResumeParseError ? e.message : "Could not parse file. Try PDF or DOCX under 10MB.";
+      const hint = e instanceof ResumeParseError ? e.hint : undefined;
+      setParseError({ msg, hint });
+      toast.error(msg);
     } finally {
       setParsing(false);
     }
   };
+
 
   const cards: Array<{
     id: SourceMode; recommended?: boolean; icon: React.ReactNode;
