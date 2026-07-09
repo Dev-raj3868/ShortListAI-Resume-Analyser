@@ -531,7 +531,7 @@ function Sparkle({ className = "" }: { className?: string }) {
 /* ---------------- Stage 1: Job ---------------- */
 
 function JobStage({
-  job, setJob, prefs, setPrefs, skills, setSkills, newSkill, setNewSkill, onGenerate,
+  job, setJob, prefs, setPrefs, skills, setSkills, newSkill, setNewSkill, onGenerate, resumeName, resumeText,
 }: any) {
   const addSkill = () => {
     const s = newSkill.trim();
@@ -542,7 +542,17 @@ function JobStage({
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <section className="rounded-3xl border border-border bg-white p-6 sm:p-8 shadow-sm">
+        {resumeName && (
+          <div className="mb-5 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+            <CheckCircle2 className="size-4 text-emerald-600" />
+            <div className="text-xs">
+              <span className="font-bold text-emerald-800">Resume attached:</span> <span className="text-emerald-700">{resumeName}</span>
+              <span className="ml-2 text-emerald-600/80">({resumeText.length.toLocaleString()} chars will personalize your letter)</span>
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap items-start justify-between gap-3">
+
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold">Tell Us About the Job</h2>
             <p className="mt-1.5 text-sm text-slate-600">Provide job details and preferences. Our AI will use this to create a personalized cover letter that matches the role perfectly.</p>
