@@ -849,47 +849,99 @@ function EditStage({
 }: any) {
   const words = body.trim().split(/\s+/).filter(Boolean).length;
   const chars = body.length;
+  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  const wrapSelection = (before: string, after = before) => {
+    const el = editorRef.current;
+    if (!el) return;
+    const s = el.selectionStart, e = el.selectionEnd;
+    const sel = body.slice(s, e) || "text";
+    const next = body.slice(0, s) + before + sel + after + body.slice(e);
+    setBody(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(s + before.length, s + before.length + sel.length);
+    });
+  };
+  const prefixLines = (prefix: string) => {
+    const el = editorRef.current;
+    if (!el) return;
+    const s = el.selectionStart, e = el.selectionEnd;
+    const before = body.slice(0, s);
+    const sel = body.slice(s, e) || "item";
+    const after = body.slice(e);
+    const lines = sel.split("\n").map((l, i) => `${typeof prefix === "string" && prefix.includes("%d") ? prefix.replace("%d", String(i + 1)) : prefix}${l}`).join("\n");
+    setBody(before + lines + after);
+  };
+  const printLetter = () => {
+    const html = `<html><head><title>Cover Letter</title><style>body{font-family:Georgia,serif;padding:48px;max-width:720px;margin:auto;color:#0b1220;line-height:1.6}h1{font-size:26px;margin:0}small{color:#64748b}hr{border:0;border-top:1px solid #e6eaf2;margin:16px 0}p{white-space:pre-wrap}</style></head><body><h1>${candidate.name}</h1><small>${[candidate.email, candidate.phone].filter(Boolean).join(" · ")}</small><hr/><small>${new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"})}</small><p>${(job.hiringManager||"Hiring Manager")}<br/>${job.company}${job.companyLocation?`<br/>${job.companyLocation}`:""}</p><p>${body.replace(/</g,"&lt;")}</p></body></html>`;
+    const w = window.open("", "_blank", "width=800,height=900");
+    if (!w) { toast.error("Please allow pop-ups to print."); return; }
+    w.document.write(html); w.document.close(); setTimeout(() => w.print(), 250);
+  };
 
   return (
     <div>
-      {/* Score row */}
-      <div className="grid gap-3 sm:grid-cols-5">
-        {[
-          { l: "Overall Score", v: `${result.scores.overall}`, s: "/100", c: "text-emerald-600 bg-emerald-50", i: ShieldCheck, note: "Excellent" },
-          { l: "Keyword Match", v: `${result.scores.keywordMatch}%`, c: "text-blue-600 bg-blue-50", i: Target, note: "Excellent" },
-          { l: "Personalization", v: `${result.scores.personalization}%`, c: "text-violet-600 bg-violet-50", i: User, note: "Excellent" },
-          { l: "Professional Tone", v: `${result.scores.tone}%`, c: "text-amber-600 bg-amber-50", i: Sparkles, note: "Excellent" },
-          { l: "Recruiter Appeal", v: `${result.scores.recruiterAppeal}%`, c: "text-rose-600 bg-rose-50", i: Star, note: "Excellent" },
-        ].map((k) => (
-          <div key={k.l} className="rounded-2xl border border-border bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div className={`grid h-9 w-9 place-items-center rounded-xl ${k.c}`}><k.i className="size-4" /></div>
-              <div className="text-right text-xs text-slate-500">{k.l}</div>
+      {/* Score + preview controls row */}
+      <div className="grid gap-3 lg:grid-cols-[1fr_360px]">
+        <div className="grid gap-3 grid-cols-2 sm:grid-cols-5">
+          {[
+            { l: "Overall Score", v: `${result.scores.overall}`, s: "/100", c: "text-emerald-600 bg-emerald-50", i: ShieldCheck },
+            { l: "Keyword Match", v: `${result.scores.keywordMatch}%`, c: "text-blue-600 bg-blue-50", i: Target },
+            { l: "Personalization", v: `${result.scores.personalization}%`, c: "text-violet-600 bg-violet-50", i: User },
+            { l: "Professional Tone", v: `${result.scores.tone}%`, c: "text-amber-600 bg-amber-50", i: Sparkles },
+            { l: "Recruiter Appeal", v: `${result.scores.recruiterAppeal}%`, c: "text-rose-600 bg-rose-50", i: Star },
+          ].map((k) => (
+            <div key={k.l} className="rounded-2xl border border-border bg-white p-3 shadow-sm">
+              <div className="flex items-start justify-between">
+                <div className={`grid h-8 w-8 place-items-center rounded-lg ${k.c}`}><k.i className="size-4" /></div>
+                <div className="text-right text-[11px] text-slate-500">{k.l}</div>
+              </div>
+              <div className="mt-2 text-xl font-black tabular-nums">{k.v}<span className="text-[10px] font-medium text-slate-400">{k.s || ""}</span></div>
+              <div className="text-[11px] font-semibold text-emerald-600">Excellent</div>
             </div>
-            <div className="mt-2 text-2xl font-black tabular-nums">{k.v}<span className="text-xs font-medium text-slate-400">{k.s || ""}</span></div>
-            <div className="text-xs font-semibold text-emerald-600">{k.note}</div>
+          ))}
+        </div>
+        <div className="rounded-2xl border border-border bg-white p-3 shadow-sm flex items-center justify-between gap-3">
+          <div className="text-sm font-bold">Live Preview</div>
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-lg border border-border p-0.5">
+              <button onClick={() => setPreviewDevice("desktop")} className={`grid h-7 w-8 place-items-center rounded ${previewDevice === "desktop" ? "bg-primary text-white" : "text-slate-500"}`} aria-label="Desktop"><Monitor className="size-3.5" /></button>
+              <button onClick={() => setPreviewDevice("mobile")} className={`grid h-7 w-8 place-items-center rounded ${previewDevice === "mobile" ? "bg-primary text-white" : "text-slate-500"}`} aria-label="Mobile"><Smartphone className="size-3.5" /></button>
+            </div>
+            <button onClick={() => setPreviewZoom(Math.max(50, previewZoom - 10))} className="grid h-8 w-8 place-items-center rounded-lg border border-border" aria-label="Zoom out"><ChevronLeft className="size-4" /></button>
+            <span className="min-w-[48px] text-center text-xs font-semibold">{previewZoom}%</span>
+            <button onClick={() => setPreviewZoom(Math.min(150, previewZoom + 10))} className="grid h-8 w-8 place-items-center rounded-lg border border-border" aria-label="Zoom in"><ChevronRight className="size-4" /></button>
           </div>
-        ))}
+        </div>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[280px_1fr_320px]">
+      <div className="mt-4 grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)_minmax(0,1fr)_300px]">
         {/* Left: Settings */}
         <aside className="rounded-2xl border border-border bg-white p-5 shadow-sm h-fit space-y-4">
           <div className="text-sm font-bold">Cover Letter Settings</div>
           <div>
             <div className="text-xs font-semibold mb-1.5">Tone</div>
-            <div className="relative">
-              <select value={prefs.tone} onChange={(e) => setPrefs({ ...prefs, tone: e.target.value })} className={inp}>
-                {TONES.map((t) => <option key={t}>{t}</option>)}
-              </select>
-              <span className="absolute right-9 top-1/2 -translate-y-1/2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Recommended</span>
-            </div>
+            <select value={prefs.tone} onChange={(e) => setPrefs({ ...prefs, tone: e.target.value })} className={inp}>
+              {TONES.map((t) => <option key={t}>{t}</option>)}
+            </select>
           </div>
           <div>
             <div className="text-xs font-semibold mb-1.5">Length</div>
             <select value={prefs.length} onChange={(e) => setPrefs({ ...prefs, length: e.target.value })} className={inp}>
               {LENGTHS.map((t) => <option key={t}>{t}</option>)}
             </select>
+          </div>
+          <div>
+            <div className="text-xs font-semibold mb-1.5">Template</div>
+            <div className={`${inp} flex items-center gap-2`}>
+              <FileText className="size-4 text-primary" />
+              <div className="flex-1 truncate">
+                <div className="text-xs font-bold">Modern Professional</div>
+                <div className="text-[10px] text-slate-500">Clean and professional layout</div>
+              </div>
+            </div>
           </div>
           <div>
             <div className="text-xs font-semibold mb-1.5">Language</div>
@@ -911,9 +963,7 @@ function EditStage({
               {skills.map((s: string) => (
                 <span key={s} className="inline-flex items-center gap-1 rounded-full bg-primary/5 border border-primary/10 px-2 py-1 text-[11px] font-semibold text-primary">
                   {s}
-                  <button onClick={() => setSkills(skills.filter((x: string) => x !== s))} aria-label="Remove">
-                    <X className="size-3" />
-                  </button>
+                  <button onClick={() => setSkills(skills.filter((x: string) => x !== s))} aria-label="Remove"><X className="size-3" /></button>
                 </span>
               ))}
             </div>
@@ -924,7 +974,6 @@ function EditStage({
           <button onClick={() => onRewrite("Rewrite the entire letter to be more concise and impactful.")} className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-3 py-2.5 text-xs font-bold hover:bg-secondary/40">
             <RefreshCw className="size-3.5" /> Rewrite Entire Letter
           </button>
-
           <div className="mt-4 rounded-xl border border-violet-200 bg-violet-50 p-3">
             <div className="flex items-center gap-2 text-sm font-bold text-violet-800">AI Assistant <span className="rounded bg-violet-200 px-1.5 py-0.5 text-[10px]">BETA</span></div>
             <p className="mt-1 text-xs text-violet-700">Get AI suggestions to improve your cover letter.</p>
@@ -934,55 +983,35 @@ function EditStage({
           </div>
         </aside>
 
-        {/* Middle: Editor + Preview */}
-        <section className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
+        {/* Middle: Editor */}
+        <section className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-2">
             <div className="flex flex-wrap items-center gap-1">
-              <ToolBtn>Normal</ToolBtn>
+              <select className="rounded-md border border-border bg-white px-2 py-1 text-xs font-semibold"><option>Normal</option><option>Heading</option></select>
               <span className="mx-1 h-5 w-px bg-border" />
-              <ToolBtn onClick={() => document.execCommand("bold")}><strong>B</strong></ToolBtn>
-              <ToolBtn><em>I</em></ToolBtn>
-              <ToolBtn><span className="underline">U</span></ToolBtn>
+              <ToolBtn onClick={() => wrapSelection("**")}><strong>B</strong></ToolBtn>
+              <ToolBtn onClick={() => wrapSelection("*")}><em>I</em></ToolBtn>
+              <ToolBtn onClick={() => wrapSelection("__")}><span className="underline">U</span></ToolBtn>
               <span className="mx-1 h-5 w-px bg-border" />
-              <ToolBtn>• List</ToolBtn>
-              <ToolBtn>1. List</ToolBtn>
+              <ToolBtn onClick={() => prefixLines("• ")}>•</ToolBtn>
+              <ToolBtn onClick={() => prefixLines("1. ")}>1.</ToolBtn>
+              <ToolBtn onClick={() => prefixLines("  ")}>⇥</ToolBtn>
+              <ToolBtn onClick={() => { const url = prompt("Link URL"); if (url) wrapSelection("[", `](${url})`); }}>🔗</ToolBtn>
+              <ToolBtn onClick={() => { if (confirm("Reset to generated version?")) setBody(result.body); }}>↺</ToolBtn>
               <span className="mx-1 h-5 w-px bg-border" />
-              <ToolBtn onClick={() => onRewrite("Polish the writing while keeping meaning.")}><Wand2 className="mr-1 size-3.5 inline" />AI Rewrite</ToolBtn>
+              <button onClick={() => onRewrite("Polish the writing while keeping meaning.")} className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/15">
+                <Wand2 className="size-3.5" /> AI Rewrite
+              </button>
             </div>
-            <div className="flex items-center gap-1">
-              <div className="inline-flex rounded-lg border border-border p-0.5">
-                <button onClick={() => setPreviewDevice("desktop")} className={`grid h-7 w-8 place-items-center rounded ${previewDevice === "desktop" ? "bg-primary text-white" : "text-slate-500"}`} aria-label="Desktop"><Monitor className="size-3.5" /></button>
-                <button onClick={() => setPreviewDevice("mobile")} className={`grid h-7 w-8 place-items-center rounded ${previewDevice === "mobile" ? "bg-primary text-white" : "text-slate-500"}`} aria-label="Mobile"><Smartphone className="size-3.5" /></button>
-              </div>
-              <button onClick={() => setPreviewZoom(Math.max(50, previewZoom - 10))} className="grid h-8 w-8 place-items-center rounded-lg border border-border" aria-label="Zoom out"><ChevronLeft className="size-4" /></button>
-              <span className="min-w-[52px] text-center text-xs font-semibold">{previewZoom}%</span>
-              <button onClick={() => setPreviewZoom(Math.min(150, previewZoom + 10))} className="grid h-8 w-8 place-items-center rounded-lg border border-border" aria-label="Zoom in"><ChevronRight className="size-4" /></button>
-            </div>
+            <button onClick={() => setFullscreen(true)} className="grid h-8 w-8 place-items-center rounded-lg border border-border" aria-label="Fullscreen"><Maximize2 className="size-4" /></button>
           </div>
-
-          <div className="grid gap-0 lg:grid-cols-2">
-            <textarea
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              className="min-h-[560px] w-full resize-none border-r border-border bg-white p-5 sm:p-6 font-serif text-[13.5px] leading-7 outline-none"
-              spellCheck
-            />
-            <div className="bg-slate-50 p-5 sm:p-6 overflow-auto">
-              <div className="text-xs font-bold text-slate-500 mb-2">Live Preview</div>
-              <div
-                className="mx-auto rounded-lg bg-white shadow-lg ring-1 ring-slate-200"
-                style={{
-                  width: previewDevice === "mobile" ? 320 : "100%",
-                  maxWidth: previewDevice === "mobile" ? 320 : 560,
-                  transform: `scale(${previewZoom / 100})`,
-                  transformOrigin: "top center",
-                }}
-              >
-                <LetterPreview candidate={candidate} job={job} body={body} />
-              </div>
-            </div>
-          </div>
-
+          <textarea
+            ref={editorRef}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            className="min-h-[580px] flex-1 w-full resize-none bg-white p-5 sm:p-6 font-serif text-[13.5px] leading-7 outline-none"
+            spellCheck
+          />
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3 text-xs text-slate-600">
             <div className="flex flex-wrap items-center gap-4">
               <span>Words: <b className="text-slate-800">{words}</b></span>
@@ -996,9 +1025,35 @@ function EditStage({
           </div>
         </section>
 
+        {/* Right-middle: Preview */}
+        <section className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden flex flex-col">
+          <div className="border-b border-border p-3 text-sm font-bold">Live Preview</div>
+          <div className="bg-slate-50 p-4 overflow-auto flex-1">
+            <div
+              className="mx-auto rounded-lg bg-white shadow-lg ring-1 ring-slate-200 origin-top"
+              style={{
+                width: previewDevice === "mobile" ? 320 : "100%",
+                maxWidth: previewDevice === "mobile" ? 320 : 560,
+                transform: `scale(${previewZoom / 100})`,
+                transformOrigin: "top center",
+              }}
+            >
+              <LetterPreview candidate={candidate} job={job} body={body} />
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2 border-t border-border p-3 text-xs">
+            <div className="inline-flex items-center gap-2 text-slate-500">
+              <button className="grid h-7 w-7 place-items-center rounded border border-border"><ChevronLeft className="size-4" /></button>
+              <span>1 / 1</span>
+              <button className="grid h-7 w-7 place-items-center rounded border border-border"><ChevronRight className="size-4" /></button>
+            </div>
+            <button onClick={printLetter} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 font-semibold hover:bg-secondary/40"><FileText className="size-3.5" /> Print Preview</button>
+          </div>
+        </section>
+
         {/* Right: Suggestions & Keywords */}
-        <aside className="space-y-5">
-          <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+        <aside className="space-y-4">
+          <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="text-sm font-bold">AI Suggestions</div>
               <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">{result.suggestions.length}</span>
@@ -1018,7 +1073,7 @@ function EditStage({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
             <div className="text-sm font-bold">Keyword Match</div>
             <div className="mt-3">
               <div className="text-xs font-semibold text-slate-500">Matched ({result.matchedKeywords.length})</div>
@@ -1043,14 +1098,37 @@ function EditStage({
         </aside>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
-        <button onClick={onNext} className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-md hover:bg-primary/90">
-          Next: Export <ArrowRight className="size-4" />
-        </button>
+      {/* Sticky bottom bar */}
+      <div className="mt-6 sticky bottom-3 z-20">
+        <div className="rounded-2xl border border-border bg-white/95 backdrop-blur p-3 shadow-lg flex flex-wrap items-center justify-between gap-2">
+          <button onClick={() => { localStorage.setItem("cl-draft", JSON.stringify({ body, job, candidate, prefs })); toast.success("Draft saved locally"); }} className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-3 py-2 text-xs font-semibold hover:bg-secondary/40"><Save className="size-4" /> Save Draft</button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button onClick={async () => { try { await navigator.clipboard.writeText(body); toast.success("Copied"); } catch { toast.error("Copy failed"); } }} className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-3 py-2 text-xs font-semibold hover:bg-secondary/40"><Copy className="size-4" /> Copy to Clipboard</button>
+            <button onClick={async () => { const t = toast.loading("Preparing DOCX..."); try { await downloadLetterDocx({ source: "scratch", candidate, job, tone: prefs.tone, experienceLevel: "", length: prefs.length, skills, language: prefs.language } as any, body); toast.success("DOCX downloaded", { id: t }); } catch { toast.error("Download failed", { id: t }); } }} className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-3 py-2 text-xs font-semibold hover:bg-secondary/40"><FileCheck2 className="size-4" /> Download DOCX</button>
+            <button onClick={async () => { const t = toast.loading("Preparing PDF..."); try { await downloadLetterPdf({ source: "scratch", candidate, job, tone: prefs.tone, experienceLevel: "", length: prefs.length, skills, language: prefs.language } as any, body); toast.success("PDF downloaded", { id: t }); } catch { toast.error("Download failed", { id: t }); } }} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow hover:bg-primary/90"><Download className="size-4" /> Download PDF</button>
+            <button onClick={onNext} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow hover:bg-blue-700"><ArrowRight className="size-4" /> Next: Export</button>
+          </div>
+        </div>
       </div>
+
+      {/* Fullscreen editor */}
+      <AnimatePresence>
+        {fullscreen && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-slate-900/60 p-4 sm:p-8" onClick={() => setFullscreen(false)}>
+            <motion.div initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.96, opacity: 0 }} onClick={(e) => e.stopPropagation()} className="mx-auto h-full max-w-4xl rounded-2xl bg-white p-6 shadow-2xl flex flex-col">
+              <div className="flex items-center justify-between">
+                <div className="text-sm font-bold">Editor — Fullscreen</div>
+                <button onClick={() => setFullscreen(false)} className="grid h-8 w-8 place-items-center rounded-lg border border-border" aria-label="Close"><X className="size-4" /></button>
+              </div>
+              <textarea value={body} onChange={(e) => setBody(e.target.value)} className="mt-3 flex-1 w-full resize-none rounded-xl border border-border bg-white p-5 font-serif text-[14px] leading-7 outline-none" />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
+
 
 function ToolBtn({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) {
   return (
