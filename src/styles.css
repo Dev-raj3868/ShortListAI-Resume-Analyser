@@ -101,13 +101,19 @@
   width: 100%;
   max-width: 100%;
   margin-inline: 0;
-  padding-inline: 1px;
+  padding-inline: 1rem;
 }
-@media (max-width: 640px) {
+@media (min-width: 640px) {
   .container-page {
-    padding-inline: 0.75rem;
+    padding-inline: 1.5rem;
   }
 }
+@media (min-width: 1024px) {
+  .container-page {
+    padding-inline: 2rem;
+  }
+}
+
 
 @utility soft-card {
   background: var(--card);
