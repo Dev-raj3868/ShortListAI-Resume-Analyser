@@ -7,7 +7,7 @@ import {
   Building2, MapPin, User, Briefcase, Copy, Download, Share2, RefreshCw,
   Mail, Phone, Linkedin, Rocket, Target, ShieldCheck, TrendingUp,
   Search, Star, ClipboardCheck, Lightbulb, X, Plus, FileCheck2, Loader2,
-  ChevronLeft, ChevronRight, Save, Maximize2, Monitor, Smartphone,
+  ChevronLeft, ChevronRight, Save, Maximize2,
 } from "lucide-react";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -73,8 +73,6 @@ function CoverLetterPage() {
   const [editorBody, setEditorBody] = useState("");
 
   const [exportFormat, setExportFormat] = useState<"pdf" | "docx" | "text">("pdf");
-  const [previewZoom, setPreviewZoom] = useState(100);
-  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
 
   const genFn = useServerFn(generateCoverLetter);
   const rewriteFn = useServerFn(rewriteCoverLetter);
@@ -187,10 +185,6 @@ function CoverLetterPage() {
                   setPrefs={setPrefs}
                   skills={skills}
                   setSkills={setSkills}
-                  previewZoom={previewZoom}
-                  setPreviewZoom={setPreviewZoom}
-                  previewDevice={previewDevice}
-                  setPreviewDevice={setPreviewDevice}
                   onRewrite={runRewrite}
                   onNext={() => setStage(4)}
                 />
@@ -845,7 +839,7 @@ function MetaChip({ label, value, tone }: { label: string; value: string; tone: 
 
 function EditStage({
   result, body, setBody, candidate, job, prefs, setPrefs, skills, setSkills,
-  previewZoom, setPreviewZoom, previewDevice, setPreviewDevice, onRewrite, onNext,
+  onRewrite, onNext,
 }: any) {
   const words = body.trim().split(/\s+/).filter(Boolean).length;
   const chars = body.length;
@@ -883,41 +877,27 @@ function EditStage({
 
   return (
     <div>
-      {/* Score + preview controls row */}
-      <div className="grid gap-3 lg:grid-cols-[1fr_360px]">
-        <div className="grid gap-3 grid-cols-2 sm:grid-cols-5">
-          {[
-            { l: "Overall Score", v: `${result.scores.overall}`, s: "/100", c: "text-emerald-600 bg-emerald-50", i: ShieldCheck },
-            { l: "Keyword Match", v: `${result.scores.keywordMatch}%`, c: "text-blue-600 bg-blue-50", i: Target },
-            { l: "Personalization", v: `${result.scores.personalization}%`, c: "text-violet-600 bg-violet-50", i: User },
-            { l: "Professional Tone", v: `${result.scores.tone}%`, c: "text-amber-600 bg-amber-50", i: Sparkles },
-            { l: "Recruiter Appeal", v: `${result.scores.recruiterAppeal}%`, c: "text-rose-600 bg-rose-50", i: Star },
-          ].map((k) => (
-            <div key={k.l} className="rounded-2xl border border-border bg-white p-3 shadow-sm">
-              <div className="flex items-start justify-between">
-                <div className={`grid h-8 w-8 place-items-center rounded-lg ${k.c}`}><k.i className="size-4" /></div>
-                <div className="text-right text-[11px] text-slate-500">{k.l}</div>
-              </div>
-              <div className="mt-2 text-xl font-black tabular-nums">{k.v}<span className="text-[10px] font-medium text-slate-400">{k.s || ""}</span></div>
-              <div className="text-[11px] font-semibold text-emerald-600">Excellent</div>
+      {/* Score cards row */}
+      <div className="grid gap-3 grid-cols-2 sm:grid-cols-5">
+        {[
+          { l: "Overall Score", v: `${result.scores.overall}`, s: "/100", c: "text-emerald-600 bg-emerald-50", i: ShieldCheck },
+          { l: "Keyword Match", v: `${result.scores.keywordMatch}%`, c: "text-blue-600 bg-blue-50", i: Target },
+          { l: "Personalization", v: `${result.scores.personalization}%`, c: "text-violet-600 bg-violet-50", i: User },
+          { l: "Professional Tone", v: `${result.scores.tone}%`, c: "text-amber-600 bg-amber-50", i: Sparkles },
+          { l: "Recruiter Appeal", v: `${result.scores.recruiterAppeal}%`, c: "text-rose-600 bg-rose-50", i: Star },
+        ].map((k) => (
+          <div key={k.l} className="rounded-2xl border border-border bg-white p-3 shadow-sm">
+            <div className="flex items-start justify-between">
+              <div className={`grid h-8 w-8 place-items-center rounded-lg ${k.c}`}><k.i className="size-4" /></div>
+              <div className="text-right text-[11px] text-slate-500">{k.l}</div>
             </div>
-          ))}
-        </div>
-        <div className="rounded-2xl border border-border bg-white p-3 shadow-sm flex items-center justify-between gap-3">
-          <div className="text-sm font-bold">Live Preview</div>
-          <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-lg border border-border p-0.5">
-              <button onClick={() => setPreviewDevice("desktop")} className={`grid h-7 w-8 place-items-center rounded ${previewDevice === "desktop" ? "bg-primary text-white" : "text-slate-500"}`} aria-label="Desktop"><Monitor className="size-3.5" /></button>
-              <button onClick={() => setPreviewDevice("mobile")} className={`grid h-7 w-8 place-items-center rounded ${previewDevice === "mobile" ? "bg-primary text-white" : "text-slate-500"}`} aria-label="Mobile"><Smartphone className="size-3.5" /></button>
-            </div>
-            <button onClick={() => setPreviewZoom(Math.max(50, previewZoom - 10))} className="grid h-8 w-8 place-items-center rounded-lg border border-border" aria-label="Zoom out"><ChevronLeft className="size-4" /></button>
-            <span className="min-w-[48px] text-center text-xs font-semibold">{previewZoom}%</span>
-            <button onClick={() => setPreviewZoom(Math.min(150, previewZoom + 10))} className="grid h-8 w-8 place-items-center rounded-lg border border-border" aria-label="Zoom in"><ChevronRight className="size-4" /></button>
+            <div className="mt-2 text-xl font-black tabular-nums">{k.v}<span className="text-[10px] font-medium text-slate-400">{k.s || ""}</span></div>
+            <div className="text-[11px] font-semibold text-emerald-600">Excellent</div>
           </div>
-        </div>
+        ))}
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)_minmax(0,1fr)_300px]">
+      <div className="mt-4 grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)_300px]">
         {/* Left: Settings */}
         <aside className="rounded-2xl border border-border bg-white p-5 shadow-sm h-fit space-y-4">
           <div className="text-sm font-bold">Cover Letter Settings</div>
@@ -1022,32 +1002,6 @@ function EditStage({
               <span>Suggestions: <b className="text-slate-800">{result.suggestions.length}</b></span>
               <button onClick={() => onRewrite("Apply the highest-impact improvements suggested.")} className="inline-flex items-center gap-1 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1 font-semibold text-amber-700"><Lightbulb className="size-3.5" /> Check for Improvements</button>
             </div>
-          </div>
-        </section>
-
-        {/* Right-middle: Preview */}
-        <section className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden flex flex-col">
-          <div className="border-b border-border p-3 text-sm font-bold">Live Preview</div>
-          <div className="bg-slate-50 p-4 overflow-auto flex-1">
-            <div
-              className="mx-auto rounded-lg bg-white shadow-lg ring-1 ring-slate-200 origin-top"
-              style={{
-                width: previewDevice === "mobile" ? 320 : "100%",
-                maxWidth: previewDevice === "mobile" ? 320 : 560,
-                transform: `scale(${previewZoom / 100})`,
-                transformOrigin: "top center",
-              }}
-            >
-              <LetterPreview candidate={candidate} job={job} body={body} />
-            </div>
-          </div>
-          <div className="flex items-center justify-between gap-2 border-t border-border p-3 text-xs">
-            <div className="inline-flex items-center gap-2 text-slate-500">
-              <button className="grid h-7 w-7 place-items-center rounded border border-border"><ChevronLeft className="size-4" /></button>
-              <span>1 / 1</span>
-              <button className="grid h-7 w-7 place-items-center rounded border border-border"><ChevronRight className="size-4" /></button>
-            </div>
-            <button onClick={printLetter} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 font-semibold hover:bg-secondary/40"><FileText className="size-3.5" /> Print Preview</button>
           </div>
         </section>
 
