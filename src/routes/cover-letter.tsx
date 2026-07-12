@@ -839,7 +839,7 @@ function MetaChip({ label, value, tone }: { label: string; value: string; tone: 
 
 function EditStage({
   result, body, setBody, candidate, job, prefs, setPrefs, skills, setSkills,
-  previewZoom, setPreviewZoom, previewDevice, setPreviewDevice, onRewrite, onNext,
+  onRewrite, onNext,
 }: any) {
   const words = body.trim().split(/\s+/).filter(Boolean).length;
   const chars = body.length;
