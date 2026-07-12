@@ -1011,32 +1011,6 @@ function EditStage({
           </div>
         </section>
 
-        {/* Right-middle: Preview */}
-        <section className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden flex flex-col">
-          <div className="border-b border-border p-3 text-sm font-bold">Live Preview</div>
-          <div className="bg-slate-50 p-4 overflow-auto flex-1">
-            <div
-              className="mx-auto rounded-lg bg-white shadow-lg ring-1 ring-slate-200 origin-top"
-              style={{
-                width: previewDevice === "mobile" ? 320 : "100%",
-                maxWidth: previewDevice === "mobile" ? 320 : 560,
-                transform: `scale(${previewZoom / 100})`,
-                transformOrigin: "top center",
-              }}
-            >
-              <LetterPreview candidate={candidate} job={job} body={body} />
-            </div>
-          </div>
-          <div className="flex items-center justify-between gap-2 border-t border-border p-3 text-xs">
-            <div className="inline-flex items-center gap-2 text-slate-500">
-              <button className="grid h-7 w-7 place-items-center rounded border border-border"><ChevronLeft className="size-4" /></button>
-              <span>1 / 1</span>
-              <button className="grid h-7 w-7 place-items-center rounded border border-border"><ChevronRight className="size-4" /></button>
-            </div>
-            <button onClick={printLetter} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 font-semibold hover:bg-secondary/40"><FileText className="size-3.5" /> Print Preview</button>
-          </div>
-        </section>
-
         {/* Right: Suggestions & Keywords */}
         <aside className="space-y-4">
           <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
