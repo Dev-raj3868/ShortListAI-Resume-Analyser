@@ -883,41 +883,27 @@ function EditStage({
 
   return (
     <div>
-      {/* Score + preview controls row */}
-      <div className="grid gap-3 lg:grid-cols-[1fr_360px]">
-        <div className="grid gap-3 grid-cols-2 sm:grid-cols-5">
-          {[
-            { l: "Overall Score", v: `${result.scores.overall}`, s: "/100", c: "text-emerald-600 bg-emerald-50", i: ShieldCheck },
-            { l: "Keyword Match", v: `${result.scores.keywordMatch}%`, c: "text-blue-600 bg-blue-50", i: Target },
-            { l: "Personalization", v: `${result.scores.personalization}%`, c: "text-violet-600 bg-violet-50", i: User },
-            { l: "Professional Tone", v: `${result.scores.tone}%`, c: "text-amber-600 bg-amber-50", i: Sparkles },
-            { l: "Recruiter Appeal", v: `${result.scores.recruiterAppeal}%`, c: "text-rose-600 bg-rose-50", i: Star },
-          ].map((k) => (
-            <div key={k.l} className="rounded-2xl border border-border bg-white p-3 shadow-sm">
-              <div className="flex items-start justify-between">
-                <div className={`grid h-8 w-8 place-items-center rounded-lg ${k.c}`}><k.i className="size-4" /></div>
-                <div className="text-right text-[11px] text-slate-500">{k.l}</div>
-              </div>
-              <div className="mt-2 text-xl font-black tabular-nums">{k.v}<span className="text-[10px] font-medium text-slate-400">{k.s || ""}</span></div>
-              <div className="text-[11px] font-semibold text-emerald-600">Excellent</div>
+      {/* Score cards row */}
+      <div className="grid gap-3 grid-cols-2 sm:grid-cols-5">
+        {[
+          { l: "Overall Score", v: `${result.scores.overall}`, s: "/100", c: "text-emerald-600 bg-emerald-50", i: ShieldCheck },
+          { l: "Keyword Match", v: `${result.scores.keywordMatch}%`, c: "text-blue-600 bg-blue-50", i: Target },
+          { l: "Personalization", v: `${result.scores.personalization}%`, c: "text-violet-600 bg-violet-50", i: User },
+          { l: "Professional Tone", v: `${result.scores.tone}%`, c: "text-amber-600 bg-amber-50", i: Sparkles },
+          { l: "Recruiter Appeal", v: `${result.scores.recruiterAppeal}%`, c: "text-rose-600 bg-rose-50", i: Star },
+        ].map((k) => (
+          <div key={k.l} className="rounded-2xl border border-border bg-white p-3 shadow-sm">
+            <div className="flex items-start justify-between">
+              <div className={`grid h-8 w-8 place-items-center rounded-lg ${k.c}`}><k.i className="size-4" /></div>
+              <div className="text-right text-[11px] text-slate-500">{k.l}</div>
             </div>
-          ))}
-        </div>
-        <div className="rounded-2xl border border-border bg-white p-3 shadow-sm flex items-center justify-between gap-3">
-          <div className="text-sm font-bold">Live Preview</div>
-          <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-lg border border-border p-0.5">
-              <button onClick={() => setPreviewDevice("desktop")} className={`grid h-7 w-8 place-items-center rounded ${previewDevice === "desktop" ? "bg-primary text-white" : "text-slate-500"}`} aria-label="Desktop"><Monitor className="size-3.5" /></button>
-              <button onClick={() => setPreviewDevice("mobile")} className={`grid h-7 w-8 place-items-center rounded ${previewDevice === "mobile" ? "bg-primary text-white" : "text-slate-500"}`} aria-label="Mobile"><Smartphone className="size-3.5" /></button>
-            </div>
-            <button onClick={() => setPreviewZoom(Math.max(50, previewZoom - 10))} className="grid h-8 w-8 place-items-center rounded-lg border border-border" aria-label="Zoom out"><ChevronLeft className="size-4" /></button>
-            <span className="min-w-[48px] text-center text-xs font-semibold">{previewZoom}%</span>
-            <button onClick={() => setPreviewZoom(Math.min(150, previewZoom + 10))} className="grid h-8 w-8 place-items-center rounded-lg border border-border" aria-label="Zoom in"><ChevronRight className="size-4" /></button>
+            <div className="mt-2 text-xl font-black tabular-nums">{k.v}<span className="text-[10px] font-medium text-slate-400">{k.s || ""}</span></div>
+            <div className="text-[11px] font-semibold text-emerald-600">Excellent</div>
           </div>
-        </div>
+        ))}
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)_minmax(0,1fr)_300px]">
+      <div className="mt-4 grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)_300px]">
         {/* Left: Settings */}
         <aside className="rounded-2xl border border-border bg-white p-5 shadow-sm h-fit space-y-4">
           <div className="text-sm font-bold">Cover Letter Settings</div>
