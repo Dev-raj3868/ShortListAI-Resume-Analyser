@@ -185,10 +185,6 @@ function CoverLetterPage() {
                   setPrefs={setPrefs}
                   skills={skills}
                   setSkills={setSkills}
-                  previewZoom={previewZoom}
-                  setPreviewZoom={setPreviewZoom}
-                  previewDevice={previewDevice}
-                  setPreviewDevice={setPreviewDevice}
                   onRewrite={runRewrite}
                   onNext={() => setStage(4)}
                 />
