@@ -7,7 +7,7 @@ import {
   Building2, MapPin, User, Briefcase, Copy, Download, Share2, RefreshCw,
   Mail, Phone, Linkedin, Rocket, Target, ShieldCheck, TrendingUp,
   Search, Star, ClipboardCheck, Lightbulb, X, Plus, FileCheck2, Loader2,
-  ChevronLeft, ChevronRight, Save, Maximize2, Monitor, Smartphone,
+  ChevronLeft, ChevronRight, Save, Maximize2,
 } from "lucide-react";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { SiteFooter } from "@/components/SiteFooter";
