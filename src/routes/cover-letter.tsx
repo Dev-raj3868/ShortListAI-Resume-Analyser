@@ -73,8 +73,6 @@ function CoverLetterPage() {
   const [editorBody, setEditorBody] = useState("");
 
   const [exportFormat, setExportFormat] = useState<"pdf" | "docx" | "text">("pdf");
-  const [previewZoom, setPreviewZoom] = useState(100);
-  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
 
   const genFn = useServerFn(generateCoverLetter);
   const rewriteFn = useServerFn(rewriteCoverLetter);
