@@ -76,6 +76,7 @@ function CoverLetterPage() {
 
   const genFn = useServerFn(generateCoverLetter);
   const rewriteFn = useServerFn(rewriteCoverLetter);
+  const parseJdFn = useServerFn(parseJobDescription);
 
   const stepLabels = ["Start", "Job Information", "AI Generate", "Edit & Preview", "Export"];
 
