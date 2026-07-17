@@ -643,10 +643,23 @@ function JobStage({
             />
           </Field>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <button className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-secondary/40">
-              <Upload className="size-3.5" /> Upload JD File
+            <button
+              type="button"
+              onClick={() => jdFileRef.current?.click()}
+              disabled={uploadingJd}
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-secondary/40 disabled:opacity-60"
+            >
+              {uploadingJd ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}
+              {uploadingJd ? "Reading..." : "Upload JD File"}
               <span className="text-slate-400 font-normal">PDF, DOCX or TXT (Max 5MB)</span>
             </button>
+            <input
+              ref={jdFileRef}
+              type="file"
+              accept=".pdf,.docx,.txt"
+              hidden
+              onChange={(e) => { onJdFile(e.target.files?.[0]); e.target.value = ""; }}
+            />
             <span className="text-[11px] text-slate-500">{job.description.length} / 8000</span>
           </div>
         </div>
