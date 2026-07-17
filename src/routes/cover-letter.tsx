@@ -12,7 +12,7 @@ import {
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useServerFn } from "@tanstack/react-start";
-import { generateCoverLetter, rewriteCoverLetter, type CoverLetterInput, type CoverLetterResult } from "@/lib/cover-letter.functions";
+import { generateCoverLetter, rewriteCoverLetter, parseJobDescription, type CoverLetterInput, type CoverLetterResult } from "@/lib/cover-letter.functions";
 import { extractTextFromFile, ResumeParseError } from "@/lib/resume-parser";
 import { downloadLetterPdf, downloadLetterDocx, letterToPlainText } from "@/lib/cover-letter-export";
 
