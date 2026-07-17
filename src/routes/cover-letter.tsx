@@ -165,6 +165,7 @@ function CoverLetterPage() {
                   onGenerate={generate}
                   resumeName={resumeName}
                   resumeText={resumeText}
+                  parseJd={parseJdFn}
                 />
               </StageWrap>
             )}
