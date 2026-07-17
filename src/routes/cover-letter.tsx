@@ -413,7 +413,7 @@ function StartStage({
         })}
       </div>
 
-      <input ref={fileRef} type="file" accept=".pdf,.docx,.txt" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+      <input ref={fileRef} type="file" accept=".pdf,.docx,.txt" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
 
       {parseError && (
         <div className="mt-6 mx-auto max-w-2xl rounded-2xl border border-rose-200 bg-rose-50 p-4">
