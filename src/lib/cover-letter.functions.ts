@@ -176,6 +176,7 @@ export const rewriteCoverLetter = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<{ body: string }> => {
     assertSameOrigin();
+    await limit("cover_letter_rewrite", 20, 60);
     const raw = await callAI([
       { role: "system", content: "You rewrite cover letters. Return ONLY JSON: { \"body\": \"...\" }" },
       { role: "user", content: `Rewrite the cover letter per instruction.\n\nINSTRUCTION: ${data.instruction}\n\nJOB: ${data.job.title} at ${data.job.company}\n\nJD:\n${data.job.description}\n\nCURRENT LETTER:\n${data.body}\n\nReturn JSON: {"body":"full rewritten letter"}` },
