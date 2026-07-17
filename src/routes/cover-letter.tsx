@@ -12,7 +12,7 @@ import {
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useServerFn } from "@tanstack/react-start";
-import { generateCoverLetter, rewriteCoverLetter, type CoverLetterInput, type CoverLetterResult } from "@/lib/cover-letter.functions";
+import { generateCoverLetter, rewriteCoverLetter, parseJobDescription, type CoverLetterInput, type CoverLetterResult } from "@/lib/cover-letter.functions";
 import { extractTextFromFile, ResumeParseError } from "@/lib/resume-parser";
 import { downloadLetterPdf, downloadLetterDocx, letterToPlainText } from "@/lib/cover-letter-export";
 
@@ -76,6 +76,7 @@ function CoverLetterPage() {
 
   const genFn = useServerFn(generateCoverLetter);
   const rewriteFn = useServerFn(rewriteCoverLetter);
+  const parseJdFn = useServerFn(parseJobDescription);
 
   const stepLabels = ["Start", "Job Information", "AI Generate", "Edit & Preview", "Export"];
 
@@ -164,6 +165,7 @@ function CoverLetterPage() {
                   onGenerate={generate}
                   resumeName={resumeName}
                   resumeText={resumeText}
+                  parseJd={parseJdFn}
                 />
               </StageWrap>
             )}
@@ -411,7 +413,7 @@ function StartStage({
         })}
       </div>
 
-      <input ref={fileRef} type="file" accept=".pdf,.docx,.txt" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+      <input ref={fileRef} type="file" accept=".pdf,.docx,.txt" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
 
       {parseError && (
         <div className="mt-6 mx-auto max-w-2xl rounded-2xl border border-rose-200 bg-rose-50 p-4">
@@ -525,12 +527,65 @@ function Sparkle({ className = "" }: { className?: string }) {
 /* ---------------- Stage 1: Job ---------------- */
 
 function JobStage({
-  job, setJob, prefs, setPrefs, skills, setSkills, newSkill, setNewSkill, onGenerate, resumeName, resumeText,
+  job, setJob, prefs, setPrefs, skills, setSkills, newSkill, setNewSkill, onGenerate, resumeName, resumeText, parseJd,
 }: any) {
+  const jdFileRef = useRef<HTMLInputElement>(null);
+  const [autoFilling, setAutoFilling] = useState(false);
+  const [uploadingJd, setUploadingJd] = useState(false);
+
   const addSkill = () => {
     const s = newSkill.trim();
     if (s && !skills.includes(s)) setSkills([...skills, s]);
     setNewSkill("");
+  };
+
+  const runAutoFill = async () => {
+    const text = job.description.trim();
+    if (text.length < 40) {
+      toast.error("Paste the job description first (40+ characters).");
+      return;
+    }
+    setAutoFilling(true);
+    const t = toast.loading("Extracting job details with AI...");
+    try {
+      const parsed = await parseJd({ data: { text } });
+      setJob({
+        ...job,
+        title: parsed.title || job.title,
+        company: parsed.company || job.company,
+        hiringManager: parsed.hiringManager || job.hiringManager,
+        companyLocation: parsed.companyLocation || job.companyLocation,
+      });
+      if (parsed.skills?.length) {
+        const merged = Array.from(new Set([...(parsed.skills as string[]), ...skills]));
+        setSkills(merged.slice(0, 20));
+      }
+      toast.success("Fields auto-filled from job description", { id: t });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Auto-fill failed", { id: t });
+    } finally {
+      setAutoFilling(false);
+    }
+  };
+
+  const onJdFile = async (f: File | undefined) => {
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) {
+      toast.error("JD file must be under 5MB.");
+      return;
+    }
+    setUploadingJd(true);
+    const t = toast.loading(`Reading ${f.name}...`);
+    try {
+      const text = await extractTextFromFile(f);
+      setJob({ ...job, description: text.slice(0, 8000) });
+      toast.success(`Loaded ${text.length.toLocaleString()} chars from ${f.name}`, { id: t });
+    } catch (e) {
+      const msg = e instanceof ResumeParseError ? e.message : "Could not read file. Try PDF, DOCX or TXT under 5MB.";
+      toast.error(msg, { id: t });
+    } finally {
+      setUploadingJd(false);
+    }
   };
 
   return (
@@ -551,8 +606,14 @@ function JobStage({
             <h2 className="text-2xl sm:text-3xl font-bold">Tell Us About the Job</h2>
             <p className="mt-1.5 text-sm text-slate-600">Provide job details and preferences. Our AI will use this to create a personalized cover letter that matches the role perfectly.</p>
           </div>
-          <button className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5 text-xs font-semibold text-primary hover:bg-primary/10">
-            <Wand2 className="size-4" /> Auto-Fill with JD
+          <button
+            type="button"
+            onClick={runAutoFill}
+            disabled={autoFilling}
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-60"
+          >
+            {autoFilling ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />}
+            {autoFilling ? "Auto-Filling..." : "Auto-Fill with JD"}
           </button>
         </div>
 
@@ -582,10 +643,23 @@ function JobStage({
             />
           </Field>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <button className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-secondary/40">
-              <Upload className="size-3.5" /> Upload JD File
+            <button
+              type="button"
+              onClick={() => jdFileRef.current?.click()}
+              disabled={uploadingJd}
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-secondary/40 disabled:opacity-60"
+            >
+              {uploadingJd ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}
+              {uploadingJd ? "Reading..." : "Upload JD File"}
               <span className="text-slate-400 font-normal">PDF, DOCX or TXT (Max 5MB)</span>
             </button>
+            <input
+              ref={jdFileRef}
+              type="file"
+              accept=".pdf,.docx,.txt"
+              hidden
+              onChange={(e) => { onJdFile(e.target.files?.[0]); e.target.value = ""; }}
+            />
             <span className="text-[11px] text-slate-500">{job.description.length} / 8000</span>
           </div>
         </div>

@@ -14,13 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      rate_limit_hits: {
+        Row: {
+          endpoint: string
+          hit_at: string
+          id: number
+          identifier: string
+        }
+        Insert: {
+          endpoint: string
+          hit_at?: string
+          id?: number
+          identifier: string
+        }
+        Update: {
+          endpoint?: string
+          hit_at?: string
+          id?: number
+          identifier?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      check_and_record_rate_limit: {
+        Args: {
+          _endpoint: string
+          _identifier: string
+          _max_requests: number
+          _window_seconds: number
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

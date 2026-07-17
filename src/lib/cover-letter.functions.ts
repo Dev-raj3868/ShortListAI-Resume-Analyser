@@ -16,6 +16,20 @@ function assertSameOrigin(): void {
   }
 }
 
+function callerId(): string {
+  const raw =
+    getRequestHeader("cf-connecting-ip") ??
+    getRequestHeader("x-real-ip") ??
+    getRequestHeader("x-forwarded-for") ??
+    "";
+  return String(raw).split(",")[0]?.trim() || "anonymous";
+}
+
+async function limit(endpoint: string, max: number, windowSeconds: number): Promise<void> {
+  const { enforceRateLimit } = await import("./rate-limit.server");
+  await enforceRateLimit(callerId(), endpoint, max, windowSeconds);
+}
+
 async function callAI(messages: Array<{ role: string; content: string }>, jsonMode = false): Promise<string> {
   const apiKey = process.env.LOVABLE_API_KEY;
   if (!apiKey) {
@@ -89,6 +103,8 @@ export const generateCoverLetter = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<CoverLetterResult> => {
     assertSameOrigin();
+    await limit("cover_letter_generate", 10, 60);
+
 
     const system = `You are a senior career coach and expert cover letter writer. You write tailored, ATS-friendly, recruiter-approved cover letters that get shortlisted. Return ONLY valid JSON.`;
 
@@ -160,6 +176,7 @@ export const rewriteCoverLetter = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<{ body: string }> => {
     assertSameOrigin();
+    await limit("cover_letter_rewrite", 20, 60);
     const raw = await callAI([
       { role: "system", content: "You rewrite cover letters. Return ONLY JSON: { \"body\": \"...\" }" },
       { role: "user", content: `Rewrite the cover letter per instruction.\n\nINSTRUCTION: ${data.instruction}\n\nJOB: ${data.job.title} at ${data.job.company}\n\nJD:\n${data.job.description}\n\nCURRENT LETTER:\n${data.body}\n\nReturn JSON: {"body":"full rewritten letter"}` },
@@ -168,3 +185,55 @@ export const rewriteCoverLetter = createServerFn({ method: "POST" })
     if (cleaned.startsWith("```")) cleaned = cleaned.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
     return JSON.parse(cleaned) as { body: string };
   });
+
+export type ParsedJob = {
+  title: string;
+  company: string;
+  hiringManager: string;
+  companyLocation: string;
+  skills: string[];
+};
+
+export const parseJobDescription = createServerFn({ method: "POST" })
+  .inputValidator((data: { text: string }) => {
+    if (!data?.text || data.text.trim().length < 40) throw new Error("Paste a job description (40+ characters) first.");
+    return { text: data.text.slice(0, 8000) };
+  })
+  .handler(async ({ data }): Promise<ParsedJob> => {
+    assertSameOrigin();
+    await limit("cover_letter_parse_jd", 20, 60);
+    const raw = await callAI(
+      [
+        { role: "system", content: "You extract structured fields from job postings. Return ONLY valid JSON." },
+        {
+          role: "user",
+          content: `Extract fields from this job posting. If a field is not present, return an empty string (or [] for skills).
+
+JOB POSTING:
+${data.text}
+
+Return JSON with this exact shape:
+{
+  "title": "job title",
+  "company": "company name",
+  "hiringManager": "hiring manager name or empty",
+  "companyLocation": "city, country or empty",
+  "skills": ["8-15 concrete hard skills / tools / frameworks named or clearly implied"]
+}
+Return ONLY the JSON.`,
+        },
+      ],
+      true,
+    );
+    let cleaned = raw.trim();
+    if (cleaned.startsWith("```")) cleaned = cleaned.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    const parsed = JSON.parse(cleaned) as Partial<ParsedJob>;
+    return {
+      title: parsed.title ?? "",
+      company: parsed.company ?? "",
+      hiringManager: parsed.hiringManager ?? "",
+      companyLocation: parsed.companyLocation ?? "",
+      skills: Array.isArray(parsed.skills) ? parsed.skills.slice(0, 20) : [],
+    };
+  });
+

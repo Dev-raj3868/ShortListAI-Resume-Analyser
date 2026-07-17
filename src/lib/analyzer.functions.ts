@@ -18,6 +18,20 @@ function assertSameOrigin(): void {
   }
 }
 
+function callerId(): string {
+  const raw =
+    getRequestHeader("cf-connecting-ip") ??
+    getRequestHeader("x-real-ip") ??
+    getRequestHeader("x-forwarded-for") ??
+    "";
+  return String(raw).split(",")[0]?.trim() || "anonymous";
+}
+
+async function limit(endpoint: string, max: number, windowSeconds: number): Promise<void> {
+  const { enforceRateLimit } = await import("./rate-limit.server");
+  await enforceRateLimit(callerId(), endpoint, max, windowSeconds);
+}
+
 
 async function callAI(messages: Array<{ role: string; content: string }>, jsonMode = false): Promise<string> {
   const apiKey = process.env.LOVABLE_API_KEY;
@@ -75,6 +89,7 @@ export const analyzeResume = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<AnalysisResult> => {
     assertSameOrigin();
+    await limit("analyzer_analyze", 6, 60);
     const system = `You are an elite ATS resume analyzer and senior tech recruiter. You return ONLY valid JSON matching the exact schema requested. Be honest, specific, and brutal where needed — your job is to maximize the candidate's shortlist probability.`;
 
     const user = `Analyze this resume against the job description.
@@ -139,6 +154,7 @@ export const generateOptimizedResume = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<OptimizedResume> => {
     assertSameOrigin();
+    await limit("analyzer_generate", 6, 60);
     const system = `You are an expert resume writer. You rewrite resumes to maximize ATS scores and recruiter shortlisting while staying truthful to the candidate's actual experience. Return ONLY valid JSON.`;
 
     const user = `Rewrite this resume to be ATS-optimized for the target job. Naturally weave in keywords from the JD. Quantify achievements. Keep everything truthful — do not invent companies, degrees, or roles. Improve phrasing, structure, and keyword density.
