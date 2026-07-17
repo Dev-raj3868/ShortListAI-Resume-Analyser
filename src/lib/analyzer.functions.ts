@@ -89,6 +89,7 @@ export const analyzeResume = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<AnalysisResult> => {
     assertSameOrigin();
+    await limit("analyzer_analyze", 6, 60);
     const system = `You are an elite ATS resume analyzer and senior tech recruiter. You return ONLY valid JSON matching the exact schema requested. Be honest, specific, and brutal where needed — your job is to maximize the candidate's shortlist probability.`;
 
     const user = `Analyze this resume against the job description.
