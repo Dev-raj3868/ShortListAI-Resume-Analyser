@@ -185,3 +185,55 @@ export const rewriteCoverLetter = createServerFn({ method: "POST" })
     if (cleaned.startsWith("```")) cleaned = cleaned.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
     return JSON.parse(cleaned) as { body: string };
   });
+
+export type ParsedJob = {
+  title: string;
+  company: string;
+  hiringManager: string;
+  companyLocation: string;
+  skills: string[];
+};
+
+export const parseJobDescription = createServerFn({ method: "POST" })
+  .inputValidator((data: { text: string }) => {
+    if (!data?.text || data.text.trim().length < 40) throw new Error("Paste a job description (40+ characters) first.");
+    return { text: data.text.slice(0, 8000) };
+  })
+  .handler(async ({ data }): Promise<ParsedJob> => {
+    assertSameOrigin();
+    await limit("cover_letter_parse_jd", 20, 60);
+    const raw = await callAI(
+      [
+        { role: "system", content: "You extract structured fields from job postings. Return ONLY valid JSON." },
+        {
+          role: "user",
+          content: `Extract fields from this job posting. If a field is not present, return an empty string (or [] for skills).
+
+JOB POSTING:
+${data.text}
+
+Return JSON with this exact shape:
+{
+  "title": "job title",
+  "company": "company name",
+  "hiringManager": "hiring manager name or empty",
+  "companyLocation": "city, country or empty",
+  "skills": ["8-15 concrete hard skills / tools / frameworks named or clearly implied"]
+}
+Return ONLY the JSON.`,
+        },
+      ],
+      true,
+    );
+    let cleaned = raw.trim();
+    if (cleaned.startsWith("```")) cleaned = cleaned.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    const parsed = JSON.parse(cleaned) as Partial<ParsedJob>;
+    return {
+      title: parsed.title ?? "",
+      company: parsed.company ?? "",
+      hiringManager: parsed.hiringManager ?? "",
+      companyLocation: parsed.companyLocation ?? "",
+      skills: Array.isArray(parsed.skills) ? parsed.skills.slice(0, 20) : [],
+    };
+  });
+
