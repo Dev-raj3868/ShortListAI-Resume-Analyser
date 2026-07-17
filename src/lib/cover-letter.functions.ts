@@ -103,6 +103,8 @@ export const generateCoverLetter = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<CoverLetterResult> => {
     assertSameOrigin();
+    await limit("cover_letter_generate", 10, 60);
+
 
     const system = `You are a senior career coach and expert cover letter writer. You write tailored, ATS-friendly, recruiter-approved cover letters that get shortlisted. Return ONLY valid JSON.`;
 
