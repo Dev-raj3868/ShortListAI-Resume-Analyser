@@ -527,12 +527,65 @@ function Sparkle({ className = "" }: { className?: string }) {
 /* ---------------- Stage 1: Job ---------------- */
 
 function JobStage({
-  job, setJob, prefs, setPrefs, skills, setSkills, newSkill, setNewSkill, onGenerate, resumeName, resumeText,
+  job, setJob, prefs, setPrefs, skills, setSkills, newSkill, setNewSkill, onGenerate, resumeName, resumeText, parseJd,
 }: any) {
+  const jdFileRef = useRef<HTMLInputElement>(null);
+  const [autoFilling, setAutoFilling] = useState(false);
+  const [uploadingJd, setUploadingJd] = useState(false);
+
   const addSkill = () => {
     const s = newSkill.trim();
     if (s && !skills.includes(s)) setSkills([...skills, s]);
     setNewSkill("");
+  };
+
+  const runAutoFill = async () => {
+    const text = job.description.trim();
+    if (text.length < 40) {
+      toast.error("Paste the job description first (40+ characters).");
+      return;
+    }
+    setAutoFilling(true);
+    const t = toast.loading("Extracting job details with AI...");
+    try {
+      const parsed = await parseJd({ data: { text } });
+      setJob({
+        ...job,
+        title: parsed.title || job.title,
+        company: parsed.company || job.company,
+        hiringManager: parsed.hiringManager || job.hiringManager,
+        companyLocation: parsed.companyLocation || job.companyLocation,
+      });
+      if (parsed.skills?.length) {
+        const merged = Array.from(new Set([...(parsed.skills as string[]), ...skills]));
+        setSkills(merged.slice(0, 20));
+      }
+      toast.success("Fields auto-filled from job description", { id: t });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Auto-fill failed", { id: t });
+    } finally {
+      setAutoFilling(false);
+    }
+  };
+
+  const onJdFile = async (f: File | undefined) => {
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) {
+      toast.error("JD file must be under 5MB.");
+      return;
+    }
+    setUploadingJd(true);
+    const t = toast.loading(`Reading ${f.name}...`);
+    try {
+      const text = await extractTextFromFile(f);
+      setJob({ ...job, description: text.slice(0, 8000) });
+      toast.success(`Loaded ${text.length.toLocaleString()} chars from ${f.name}`, { id: t });
+    } catch (e) {
+      const msg = e instanceof ResumeParseError ? e.message : "Could not read file. Try PDF, DOCX or TXT under 5MB.";
+      toast.error(msg, { id: t });
+    } finally {
+      setUploadingJd(false);
+    }
   };
 
   return (
