@@ -16,6 +16,20 @@ function assertSameOrigin(): void {
   }
 }
 
+function callerId(): string {
+  const raw =
+    getRequestHeader("cf-connecting-ip") ??
+    getRequestHeader("x-real-ip") ??
+    getRequestHeader("x-forwarded-for") ??
+    "";
+  return String(raw).split(",")[0]?.trim() || "anonymous";
+}
+
+async function limit(endpoint: string, max: number, windowSeconds: number): Promise<void> {
+  const { enforceRateLimit } = await import("./rate-limit.server");
+  await enforceRateLimit(callerId(), endpoint, max, windowSeconds);
+}
+
 async function callAI(messages: Array<{ role: string; content: string }>, jsonMode = false): Promise<string> {
   const apiKey = process.env.LOVABLE_API_KEY;
   if (!apiKey) {
