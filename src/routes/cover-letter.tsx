@@ -606,8 +606,14 @@ function JobStage({
             <h2 className="text-2xl sm:text-3xl font-bold">Tell Us About the Job</h2>
             <p className="mt-1.5 text-sm text-slate-600">Provide job details and preferences. Our AI will use this to create a personalized cover letter that matches the role perfectly.</p>
           </div>
-          <button className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5 text-xs font-semibold text-primary hover:bg-primary/10">
-            <Wand2 className="size-4" /> Auto-Fill with JD
+          <button
+            type="button"
+            onClick={runAutoFill}
+            disabled={autoFilling}
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-60"
+          >
+            {autoFilling ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />}
+            {autoFilling ? "Auto-Filling..." : "Auto-Fill with JD"}
           </button>
         </div>
 
