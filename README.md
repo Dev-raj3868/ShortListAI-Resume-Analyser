@@ -1,4 +1,4 @@
-# Shortlist AI ( )
+# Shortlist AI
 
 Build a premium SaaS website called ShortlistAI.
 
