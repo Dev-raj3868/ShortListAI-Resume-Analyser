@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
       { title: "ShortlistAI — Don't Just Apply. Get Shortlisted." },
       { name: "description", content: "Upload your resume and job description to discover ATS issues, missing keywords, recruiter concerns, and generate a tailored, ATS-optimized resume — free forever." },
       { property: "og:title", content: "ShortlistAI — Don't Just Apply. Get Shortlisted." },
-      { property: "og:description", content: "AI-powered resume optimization to help you beat ATS filters and land more interviews." },
+      { property: "og:description", content: "Upload your resume and job description to discover ATS issues, missing keywords, recruiter concerns, and generate a tailored, ATS-optimized resume — free forever." },
     ],
   }),
   component: LandingPage,
