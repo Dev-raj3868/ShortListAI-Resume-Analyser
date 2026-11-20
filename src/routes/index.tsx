@@ -17,6 +17,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Upload your resume and job description to discover ATS issues, missing keywords, recruiter concerns, and generate a tailored, ATS-optimized resume — free forever." },
       { property: "og:title", content: "ShortlistAI — Don't Just Apply. Get Shortlisted." },
       { property: "og:description", content: "Upload your resume and job description to discover ATS issues, missing keywords, recruiter concerns, and generate a tailored, ATS-optimized resume — free forever." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LandingPage,
@@ -110,40 +112,35 @@ function Hero() {
         <div className="grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center">
           {/* LEFT */}
           <motion.div initial="hidden" animate="show" variants={stagger}>
-            <motion.div variants={fadeUp} className="inline-flex items-center gap-3 rounded-full border border-border bg-white px-3 py-1.5 shadow-sm">
-              <div className="flex -space-x-2">
-                {["#FCA5A5", "#FCD34D", "#86EFAC", "#93C5FD"].map((c, i) => (
-                  <div key={i} className="h-6 w-6 rounded-full border-2 border-white" style={{ background: c }} />
-                ))}
-              </div>
-              <span className="text-xs font-medium text-foreground/70">Trusted by 10,000+ Job Seekers</span>
+            <motion.div variants={fadeUp} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground/75 shadow-sm">
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              A clearer path from application to interview
             </motion.div>
 
-            <motion.h1 variants={fadeUp} className="mt-6 font-display text-[2.5rem] leading-[1.05] sm:text-5xl md:text-6xl font-extrabold tracking-tight">
-              Don't Just Apply.
+            <motion.h1 variants={fadeUp} className="mt-6 max-w-2xl font-display text-[2.5rem] leading-[1.08] sm:text-5xl md:text-6xl font-extrabold tracking-normal">
+              ShortlistAI helps your resume
               <br />
-              <span className="text-primary">Get Shortlisted.</span>
+              <span className="text-primary">fit the role that matters.</span>
             </motion.h1>
 
             <motion.p variants={fadeUp} className="mt-6 max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-              Upload your resume and job description to discover ATS issues, missing keywords, recruiter concerns, and generate a tailored resume optimized for every application.
+              See what matches, find what’s missing, and get focused improvements before you apply. Start with your resume and the job you want.
             </motion.p>
 
             <motion.div variants={fadeUp} className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/analyzer" className="group inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_12px_32px_-10px_rgba(37,99,235,0.65)] hover:bg-primary-dark hover:-translate-y-0.5 transition-all">
-                Analyze Resume Free
+              <Link to="/analyzer" className="group inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_12px_32px_-10px_rgba(37,99,235,0.4)] transition-all hover:-translate-y-0.5 hover:bg-primary-dark">
+                Check my resume for free
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <a href="#how" className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-5 py-3.5 text-sm font-semibold text-foreground hover:bg-secondary transition-colors">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><Play className="h-3 w-3 fill-current" /></span>
-                Watch Demo
+              <a href="#how" className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-5 py-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary">
+                See how it works <ArrowRight className="h-4 w-4" />
               </a>
             </motion.div>
 
             <motion.div variants={fadeUp} className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-foreground/70">
-              {["100% Free", "No Sign Up", "No Credit Card", "Instant Results"].map(t => (
+              {["Free to use", "No account needed", "PDF & DOCX support"].map(t => (
                 <span key={t} className="inline-flex items-center gap-1.5">
-                  <span className="grid h-4 w-4 place-items-center rounded-full bg-emerald-500/15 text-emerald-600"><Check className="h-2.5 w-2.5" strokeWidth={3} /></span>
+                  <span className="grid h-4 w-4 place-items-center rounded-full bg-success/10 text-success"><Check className="h-2.5 w-2.5" strokeWidth={3} /></span>
                   {t}
                 </span>
               ))}
@@ -197,9 +194,12 @@ function HeroDashboard() {
           </div>
           {/* main */}
           <div className="space-y-4">
-            <div>
-              <div className="text-[15px] font-semibold">Analysis Overview</div>
-              <div className="text-[11px] text-muted-foreground">Great! Your resume has a high shortlist potential.</div>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div className="text-[15px] font-semibold">A clearer picture of your fit</div>
+                <div className="text-[11px] text-muted-foreground">See what to strengthen before you apply.</div>
+              </div>
+              <span className="rounded-full bg-secondary px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">Sample analysis</span>
             </div>
             <div className="grid grid-cols-3 gap-3">
               {[
@@ -300,25 +300,23 @@ function RingMini({ value, color, suffix }: { value: number; color: string; suff
 ============================================================ */
 function Stats() {
   const items = [
-    { icon: <Users className="h-5 w-5" />, value: 10000, suffix: "+", label: "Resumes Analyzed", color: "#2563eb", bg: "bg-blue-50" },
-    { icon: <BadgeCheck className="h-5 w-5" />, value: 95, suffix: "%", label: "ATS Compatibility", color: "#10b981", bg: "bg-emerald-50" },
-    { icon: <Briefcase className="h-5 w-5" />, value: 500, suffix: "+", label: "Job Roles Supported", color: "#8b5cf6", bg: "bg-violet-50" },
-    { icon: <Star className="h-5 w-5" />, value: 4.9, suffix: "/5", label: "User Rating", color: "#f59e0b", bg: "bg-amber-50", decimal: true },
+    { icon: <FileCheck2 className="h-5 w-5" />, label: "Resume analysis", detail: "ATS score and role-specific insights", color: "text-primary", bg: "bg-primary/10" },
+    { icon: <FileText className="h-5 w-5" />, label: "Export options", detail: "Download as PDF or DOCX", color: "text-success", bg: "bg-success/10" },
+    { icon: <Briefcase className="h-5 w-5" />, label: "Career toolkit", detail: "Resume, cover letter, and interview prep", color: "text-accent-foreground", bg: "bg-accent" },
+    { icon: <ShieldCheck className="h-5 w-5" />, label: "Easy to start", detail: "Free to use, with no account needed", color: "text-primary", bg: "bg-secondary" },
   ];
   return (
     <section className="container-page">
-      <Reveal className="rounded-2xl border border-border bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_50px_-30px_rgba(15,23,42,0.18)] px-6 py-7 md:px-10 md:py-8">
+      <Reveal className="rounded-xl border border-border bg-card px-6 py-7 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_50px_-30px_rgba(15,23,42,0.18)] md:px-10 md:py-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {items.map((s, i) => (
-            <div key={i} className="flex items-center gap-4">
-              <div className={`grid h-12 w-12 place-items-center rounded-xl ${s.bg}`} style={{ color: s.color }}>{s.icon}</div>
+            <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.45, ease }} className="flex items-center gap-4">
+              <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg ${s.bg} ${s.color}`}>{s.icon}</div>
               <div>
-                <div className="text-2xl font-extrabold tracking-tight">
-                  {s.decimal ? "4.9" : <Counter to={s.value} />}{s.suffix}
-                </div>
-                <div className="text-xs text-muted-foreground mt-0.5">{s.label}</div>
+                <div className="text-sm font-bold">{s.label}</div>
+                <div className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{s.detail}</div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </Reveal>
@@ -454,7 +452,7 @@ function DetailedAnalysis() {
             Detailed Analysis.<br />Actionable Insights.
           </h2>
           <p className="mt-5 text-muted-foreground leading-relaxed">
-            We don't just give you a score. We give you a complete roadmap to improve your resume and increase your chances of getting shortlisted.
+            Go beyond a single score. Understand how your resume lines up with the role, what a recruiter may notice, and which edits to make first.
           </p>
           <ul className="mt-6 space-y-3">
             {["In-depth ATS and keyword analysis", "Recruiter insights and recommendations", "Before vs After comparison", "Actionable improvement tips"].map(t => (
@@ -473,26 +471,72 @@ function DetailedAnalysis() {
           <div className="soft-card overflow-hidden">
             <div className="flex overflow-x-auto border-b border-border bg-secondary/40 px-2">
               {tabs.map(t => (
-                <button key={t} onClick={() => setTab(t)} className={`relative whitespace-nowrap px-3 md:px-4 py-3 text-xs font-medium transition-colors ${tab === t ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
+                <button key={t} type="button" role="tab" aria-selected={tab === t} aria-controls="analysis-tabpanel" onClick={() => setTab(t)} className={`relative whitespace-nowrap px-3 md:px-4 py-3 text-xs font-medium transition-colors ${tab === t ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
                   {t}
                   {tab === t && <motion.span layoutId="tab-underline" className="absolute inset-x-2 bottom-0 h-0.5 bg-primary rounded-full" />}
                 </button>
               ))}
             </div>
-            <div className="p-5 md:p-6 space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <ScoreCard label="ATS Score" value="89/100" big color="#10b981" sub="Your resume is well-optimized for ATS systems." ring={<Ring value={89} size={68} stroke={6} color="#10b981" />} />
-                <ScoreCard label="Keyword Match" value="92%" color="#10b981" sub="Your resume matches most of the important keywords." accent="Excellent Match" ring={<Ring value={92} size={68} stroke={6} color="#10b981" />} />
-                <ScoreCard label="Shortlist Probability" value="High" color="#2563eb" sub="You have a high chance of getting shortlisted." accent="Great Chance" ring={<IconCircle><Award className="h-7 w-7 text-primary" /></IconCircle>} />
-              </div>
-              <div className="rounded-xl border border-border bg-white p-4">
-                <div className="text-sm font-semibold mb-3">Keyword Analysis</div>
-                <div className="grid sm:grid-cols-3 gap-4 text-xs">
-                  <KwCol title="Matched Keywords (32)" color="emerald" items={["React.js", "Next.js", "JavaScript", "TypeScript", "HTML", "CSS"]} more="+26 more" />
-                  <KwCol title="Missing Keywords (12)" color="red" items={["AWS", "Docker", "CI/CD", "Kubernetes", "GraphQL", "Jest"]} more="+06 more" />
-                  <KwCol title="Weak Keywords (7)" color="amber" items={["Leadership", "Communication", "Problem Solving", "Agile", "Testing"]} more="+0 more" />
+            <div id="analysis-tabpanel" role="tabpanel" aria-label={`${tab} example`} className="p-5 md:p-6">
+              {tab === "Overview" && (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <ScoreCard label="ATS Score" value="89/100" big color="#10b981" sub="A sample measure of resume structure and role fit." ring={<Ring value={89} size={68} stroke={6} color="#10b981" />} />
+                    <ScoreCard label="Keyword Match" value="92%" color="#10b981" sub="Shows how closely resume language matches the job description." accent="Example match" ring={<Ring value={92} size={68} stroke={6} color="#10b981" />} />
+                    <ScoreCard label="Recruiter View" value="Review" color="#2563eb" sub="See what may stand out during a quick resume scan." accent="Actionable notes" ring={<IconCircle><Award className="h-7 w-7 text-primary" /></IconCircle>} />
+                  </div>
+                  <p className="text-xs text-muted-foreground">Illustrative results only. Your analysis depends on the resume and role you provide.</p>
                 </div>
-              </div>
+              )}
+              {tab === "Keywords" && (
+                <div className="rounded-lg border border-border bg-card p-4">
+                  <div className="mb-3 text-sm font-semibold">Compare the language in your resume with the job description</div>
+                  <div className="grid gap-4 text-xs sm:grid-cols-3">
+                    <KwCol title="Already included" color="emerald" items={["React.js", "Next.js", "JavaScript", "TypeScript", "HTML", "CSS"]} more="Matched terms are easier to spot." />
+                    <KwCol title="Worth adding" color="red" items={["AWS", "Docker", "CI/CD", "Kubernetes", "GraphQL", "Jest"]} more="Add only skills you genuinely have." />
+                    <KwCol title="Could be stronger" color="amber" items={["Leadership", "Communication", "Problem Solving", "Agile", "Testing"]} more="Support broad skills with examples." />
+                  </div>
+                </div>
+              )}
+              {tab === "Skills" && (
+                <div className="rounded-lg border border-border bg-card p-5">
+                  <h3 className="text-sm font-semibold">Make relevant skills easy to find</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">Group the skills you can demonstrate, then use the same clear wording as the role where it fits.</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {["React.js", "TypeScript", "Accessibility", "Testing", "Collaboration", "Product thinking"].map((skill, index) => (
+                      <motion.span key={skill} initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: index * 0.05 }} className={`rounded-md px-3 py-1.5 text-xs font-medium ${index < 3 ? "bg-success/10 text-success" : "bg-secondary text-secondary-foreground"}`}>{skill}</motion.span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {tab === "Recruiter View" && (
+                <div className="rounded-lg border border-border bg-card p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary"><Users className="h-5 w-5" /></div>
+                    <div><h3 className="text-sm font-semibold">A quick first-read checklist</h3><p className="text-xs text-muted-foreground">Examples of the signals worth checking</p></div>
+                  </div>
+                  <ul className="mt-5 space-y-3 text-sm">
+                    {["Is the target role clear in the opening section?", "Do your strongest achievements show measurable impact?", "Can someone scan your skills and recent experience quickly?"].map(item => <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />{item}</li>)}
+                  </ul>
+                </div>
+              )}
+              {tab === "Improvements" && (
+                <div className="rounded-lg border border-border bg-card p-5">
+                  <h3 className="text-sm font-semibold">A practical order for your edits</h3>
+                  <ol className="mt-4 space-y-3">
+                    {["Bring the most relevant experience closer to the top.", "Rewrite broad responsibilities as specific outcomes.", "Add matching skills only where your experience supports them.", "Check that headings and dates are consistent and easy to scan."].map((item, index) => <li key={item} className="flex items-start gap-3 text-sm"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">{index + 1}</span>{item}</li>)}
+                  </ol>
+                </div>
+              )}
+              {tab === "Comparison" && (
+                <div className="rounded-lg border border-border bg-card p-5">
+                  <p className="mb-4 text-xs text-muted-foreground">Illustrative example of how focused, truthful edits can clarify a resume.</p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-lg bg-secondary p-4"><div className="text-xs font-semibold text-muted-foreground">Before · general version</div><div className="mt-2 text-3xl font-bold">58<span className="text-sm font-medium text-muted-foreground"> / 100</span></div><p className="mt-2 text-xs text-muted-foreground">Relevant achievements and role keywords are harder to find.</p></div>
+                    <div className="rounded-lg bg-success/10 p-4"><div className="text-xs font-semibold text-success">After · tailored version</div><div className="mt-2 text-3xl font-bold text-success">89<span className="text-sm font-medium"> / 100</span></div><p className="mt-2 text-xs text-muted-foreground">The role fit and evidence are clearer at a glance.</p></div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </Reveal>
@@ -540,7 +584,7 @@ function Compare() {
       <div className="grid lg:grid-cols-[0.6fr_1.4fr] gap-10 lg:gap-12 items-center">
         <Reveal>
           <h2 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight">See the Difference</h2>
-          <p className="mt-3 text-muted-foreground">Before vs After Optimization</p>
+          <p className="mt-3 text-muted-foreground">An illustrative example of tailoring a resume to one specific role.</p>
         </Reveal>
         <Reveal delay={0.1}>
           <div className="grid md:grid-cols-[1fr_auto_1fr] items-stretch gap-4">
@@ -568,7 +612,7 @@ function Compare() {
 function CompareCard({ title, score, tone, bullets }: { title: string; score: string; tone: "good" | "bad"; bullets: string[] }) {
   const good = tone === "good";
   return (
-    <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
       <div className="text-sm font-semibold">{title}</div>
       <div className="mt-2 flex items-baseline gap-2">
         <span className="text-xs text-muted-foreground">ATS Score</span>
@@ -590,33 +634,32 @@ function CompareCard({ title, score, tone, bullets }: { title: string; score: st
 /* ============================================================
    TESTIMONIALS
 ============================================================ */
-function Testimonials() {
-  const t = [
-    { name: "Rohit Sharma", role: "Software Engineer", text: "ShortlistAI helped me identify missing keywords and optimize my resume perfectly. I started getting callbacks after using it!" },
-    { name: "Priya Mehta", role: "Product Manager", text: "The ATS score and recruiter insights are incredibly accurate. Best free resume tool I've ever used!" },
-    { name: "Ankit Verma", role: "Data Scientist", text: "I loved the before vs after comparison. It showed me exactly what was missing in my resume." },
+function CareerToolkit() {
+  const tools = [
+    { icon: FileCheck2, eyebrow: "01 · RESUME", title: "Make your experience count", desc: "Compare your resume with a job description and see where to focus next.", to: "/analyzer", action: "Analyze a resume" },
+    { icon: FileText, eyebrow: "02 · COVER LETTER", title: "Tell a more personal story", desc: "Build a cover letter around the role, your background, and the tone you want.", to: "/cover-letter", action: "Write a cover letter" },
+    { icon: MessageSquare, eyebrow: "03 · INTERVIEW", title: "Prepare for the conversation", desc: "Explore role-specific interview questions and practice thoughtful answers.", to: "/interview-prep", action: "Practice interview questions" },
   ];
   return (
-    <section className="bg-secondary/40 border-y border-border">
+    <section className="border-y border-border bg-secondary/40">
       <div className="container-page py-20 md:py-28">
-        <Reveal className="text-center max-w-2xl mx-auto">
-          <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight">Loved by Job Seekers</h2>
-          <p className="mt-3 text-muted-foreground">Join thousands of users who got shortlisted with ShortlistAI</p>
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <span className="text-xs font-bold uppercase text-primary">A toolkit for the full application</span>
+          <h2 className="mt-3 font-display text-3xl font-extrabold md:text-5xl">From first draft to interview day.</h2>
+          <p className="mt-4 text-muted-foreground">Take the next useful step, whether you’re refining a resume, writing a cover letter, or getting ready to talk about your experience.</p>
         </Reveal>
-        <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={stagger} className="mt-12 grid md:grid-cols-3 gap-5">
-          {t.map((p, i) => (
-            <motion.div key={i} variants={fadeUp} whileHover={{ y: -4 }} className="rounded-2xl border border-border bg-white p-6 shadow-sm hover:shadow-lg transition-all">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, j) => <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />)}
+        <motion.div initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }} variants={stagger} className="mt-12 grid gap-4 md:grid-cols-3">
+          {tools.map((tool) => (
+            <motion.div key={tool.eyebrow} variants={fadeUp} whileHover={{ y: -5 }} className="group flex min-h-[260px] flex-col rounded-lg border border-border bg-card p-6 shadow-sm transition-shadow hover:shadow-md">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-bold uppercase text-muted-foreground">{tool.eyebrow}</span>
+                <span className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary"><tool.icon className="h-5 w-5" /></span>
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-foreground/85">"{p.text}"</p>
-              <div className="mt-6 flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-primary to-primary-dark text-primary-foreground font-bold text-sm">{p.name.charAt(0)}</div>
-                <div>
-                  <div className="text-sm font-semibold">{p.name}</div>
-                  <div className="text-xs text-muted-foreground">{p.role}</div>
-                </div>
-              </div>
+              <h3 className="mt-6 text-xl font-bold">{tool.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{tool.desc}</p>
+              <Link to={tool.to} className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-primary">
+                {tool.action}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
             </motion.div>
           ))}
         </motion.div>
@@ -696,7 +739,7 @@ function LandingPage() {
           <Features />
           <DetailedAnalysis />
           <Compare />
-          <Testimonials />
+          <CareerToolkit />
           <FaqAndCta />
         </main>
         <SiteFooter />
