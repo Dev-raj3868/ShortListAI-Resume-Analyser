@@ -449,7 +449,7 @@ function DetailedAnalysis() {
   return (
     <section className="container-page py-20 md:py-28">
       <div className="grid lg:grid-cols-[0.85fr_1.15fr] gap-12 lg:gap-16 items-center">
-        <Reveal>
+        <Reveal className="min-w-0">
           <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight leading-[1.1]">
             Detailed Analysis.<br />Actionable Insights.
           </h2>
@@ -469,7 +469,7 @@ function DetailedAnalysis() {
           </Link>
         </Reveal>
 
-        <Reveal delay={0.1}>
+        <Reveal className="min-w-0" delay={0.1}>
           <div className="soft-card overflow-hidden">
             <div className="flex overflow-x-auto border-b border-border bg-secondary/40 px-2">
               {tabs.map(t => (
@@ -480,7 +480,7 @@ function DetailedAnalysis() {
               ))}
             </div>
             <div className="p-5 md:p-6 space-y-5">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <ScoreCard label="ATS Score" value="89/100" big color="#10b981" sub="Your resume is well-optimized for ATS systems." ring={<Ring value={89} size={68} stroke={6} color="#10b981" />} />
                 <ScoreCard label="Keyword Match" value="92%" color="#10b981" sub="Your resume matches most of the important keywords." accent="Excellent Match" ring={<Ring value={92} size={68} stroke={6} color="#10b981" />} />
                 <ScoreCard label="Shortlist Probability" value="High" color="#2563eb" sub="You have a high chance of getting shortlisted." accent="Great Chance" ring={<IconCircle><Award className="h-7 w-7 text-primary" /></IconCircle>} />
