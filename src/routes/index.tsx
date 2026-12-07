@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, Check, Upload, FileText, Sparkles, Target, Search,
   ShieldCheck, FileCheck2, MessageSquare, Wand2, Pencil, Award,
-  ChevronDown, Star, Play, CheckCircle2, XCircle, Users, BadgeCheck, Briefcase,
+  ChevronDown, CheckCircle2, XCircle, Users, Briefcase,
 } from "lucide-react";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -469,7 +469,7 @@ function DetailedAnalysis() {
 
         <Reveal className="min-w-0" delay={0.1}>
           <div className="soft-card overflow-hidden">
-            <div className="flex overflow-x-auto border-b border-border bg-secondary/40 px-2">
+            <div role="tablist" aria-label="Analysis examples" className="flex overflow-x-auto border-b border-border bg-secondary/40 px-2">
               {tabs.map(t => (
                 <button key={t} type="button" role="tab" aria-selected={tab === t} aria-controls="analysis-tabpanel" onClick={() => setTab(t)} className={`relative whitespace-nowrap px-3 md:px-4 py-3 text-xs font-medium transition-colors ${tab === t ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
                   {t}
