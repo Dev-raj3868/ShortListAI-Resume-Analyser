@@ -15,6 +15,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { generateCoverLetter, rewriteCoverLetter, parseJobDescription, type CoverLetterInput, type CoverLetterResult } from "@/lib/cover-letter.functions";
 import { extractTextFromFile, ResumeParseError } from "@/lib/resume-parser";
 import { downloadLetterPdf, downloadLetterDocx, letterToPlainText } from "@/lib/cover-letter-export";
+import { buildCoverLetterPrintHtml } from "@/lib/cover-letter-print";
 
 export const Route = createFileRoute("/cover-letter")({
   head: () => ({
@@ -943,7 +944,7 @@ function EditStage({
     setBody(before + lines + after);
   };
   const printLetter = () => {
-    const html = `<html><head><title>Cover Letter</title><style>body{font-family:Georgia,serif;padding:48px;max-width:720px;margin:auto;color:#0b1220;line-height:1.6}h1{font-size:26px;margin:0}small{color:#64748b}hr{border:0;border-top:1px solid #e6eaf2;margin:16px 0}p{white-space:pre-wrap}</style></head><body><h1>${candidate.name}</h1><small>${[candidate.email, candidate.phone].filter(Boolean).join(" · ")}</small><hr/><small>${new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"})}</small><p>${(job.hiringManager||"Hiring Manager")}<br/>${job.company}${job.companyLocation?`<br/>${job.companyLocation}`:""}</p><p>${body.replace(/</g,"&lt;")}</p></body></html>`;
+    const html = buildCoverLetterPrintHtml(candidate, job, body);
     const w = window.open("", "_blank", "width=800,height=900");
     if (!w) { toast.error("Please allow pop-ups to print."); return; }
     w.document.write(html); w.document.close(); setTimeout(() => w.print(), 250);

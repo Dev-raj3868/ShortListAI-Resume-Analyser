@@ -1,6 +1,8 @@
 // Server-only rate limiter backed by Supabase (durable across Worker isolates).
 // Import ONLY from other .server.ts files or inside server-function handlers.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { getRequestIP } from "@tanstack/react-start/server";
+import { normalizeTrustedRequestIp } from "./rate-limit-identity";
 
 export class RateLimitError extends Error {
   status = 429;
@@ -8,6 +10,15 @@ export class RateLimitError extends Error {
     super(message);
     this.name = "RateLimitError";
   }
+}
+
+/** Use the request address supplied by the hosting runtime, never forwarded headers. */
+export function trustedCallerId(): string {
+  const ip = normalizeTrustedRequestIp(getRequestIP());
+  if (!ip) {
+    throw new RateLimitError("Request could not be verified. Please try again later.");
+  }
+  return ip;
 }
 
 /**
@@ -41,20 +52,4 @@ export async function enforceRateLimit(
   if (data === false) {
     throw new RateLimitError();
   }
-}
-
-/**
- * Derive a stable-ish caller identifier from request headers.
- * Prefers Cloudflare/Vercel real-IP headers, falls back to x-forwarded-for.
- */
-export function identifierFromHeaders(headers: {
-  get: (name: string) => string | null | undefined;
-}): string {
-  const raw =
-    headers.get("cf-connecting-ip") ||
-    headers.get("x-real-ip") ||
-    headers.get("x-forwarded-for") ||
-    "";
-  const first = String(raw).split(",")[0]?.trim();
-  return first || "anonymous";
 }
