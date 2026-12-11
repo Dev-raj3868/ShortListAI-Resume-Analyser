@@ -11,7 +11,6 @@ import {
   ArrowRight,
   Award,
   BarChart3,
-  BookOpen,
   BriefcaseBusiness,
   Check,
   CheckCircle2,
@@ -33,7 +32,6 @@ import {
   Star,
   Target,
   Upload,
-  WandSparkles,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
@@ -296,15 +294,11 @@ function CompanyStrip() {
 }
 
 const problemCards = [
-  { icon: LayersIcon, title: "Rejected by ATS", desc: "A resume can be overlooked when its structure is difficult for screening systems to read.", tag: "Screening fit" },
+  { icon: BarChart3, title: "Rejected by ATS", desc: "A resume can be overlooked when its structure is difficult for screening systems to read.", tag: "Screening fit" },
   { icon: Search, title: "Missing Keywords", desc: "Important role language may be absent or hard to find in your experience.", tag: "Role alignment" },
   { icon: FileText, title: "Generic Resume", desc: "A one-size-fits-all story may not make your most relevant work stand out.", tag: "Tailoring" },
   { icon: ClipboardCheck, title: "Wrong Formatting", desc: "Inconsistent headings and crowded layouts can make details harder to scan.", tag: "Readability" },
 ];
-
-function LayersIcon({ className }: { className?: string }) {
-  return <BarChart3 className={className} />;
-}
 
 function Problems() {
   return (

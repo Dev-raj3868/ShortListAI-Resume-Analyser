@@ -37,6 +37,10 @@
   --color-ring: var(--ring);
   --color-surface: var(--surface);
   --color-success: var(--success);
+  --color-home-primary: var(--home-primary);
+  --color-home-primary-foreground: var(--home-primary-foreground);
+  --color-home-tint: var(--home-tint);
+  --color-home-panel: var(--home-panel);
 }
 
 :root {
@@ -71,6 +75,13 @@
   --border: #e6eaf2;
   --input: #e6eaf2;
   --ring: #2563eb;
+
+  --home-primary: #0860F5;
+  --home-primary-foreground: #ffffff;
+  --home-tint: #f3f7ff;
+  --home-panel: #edf4ff;
+  --home-glow: rgb(8 96 245 / 10%);
+  --home-shadow: rgb(8 96 245 / 20%);
 
   --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
   --shadow-lift: 0 10px 40px -12px rgba(37, 99, 235, 0.18);
