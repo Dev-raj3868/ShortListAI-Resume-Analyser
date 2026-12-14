@@ -41,6 +41,7 @@ import { sampleResume } from "@/lib/resume-data";
 import type { TemplateProps } from "@/components/resume-templates/types";
 import ModernProfessional from "@/components/resume-templates/ModernProfessional";
 import Executive from "@/components/resume-templates/Executive";
+import Classic from "@/components/resume-templates/Classic";
 import Tech from "@/components/resume-templates/Tech";
 import Harvard from "@/components/resume-templates/Harvard";
 import Minimal from "@/components/resume-templates/Minimal";
@@ -475,7 +476,7 @@ const featuredTemplates: Array<{
   component: ComponentType<TemplateProps>;
 }> = [
   { name: "Modern", category: "Professional", ats: 99, accent: "#2563EB", component: ModernProfessional },
-  { name: "Classic", category: "Professional", ats: 96, accent: "#1F2937", component: Executive },
+  { name: "Classic", category: "Professional", ats: 96, accent: "#1F2937", component: Classic },
   { name: "Developer", category: "Developer", ats: 93, accent: "#10B981", component: Tech },
   { name: "Harvard", category: "Student", ats: 99, accent: "#111827", component: Harvard },
   { name: "Minimal", category: "Professional", ats: 97, accent: "#111827", component: Minimal },
