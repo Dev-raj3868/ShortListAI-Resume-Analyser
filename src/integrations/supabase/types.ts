@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_monthly_usage: {
+        Row: {
+          feature: string
+          month_start: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          feature: string
+          month_start: string
+          user_id: string
+        }
+        Update: {
+          feature?: string
+          month_start?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       rate_limit_hits: {
         Row: {
           endpoint: string
@@ -48,6 +67,10 @@ export type Database = {
           _max_requests: number
           _window_seconds: number
         }
+        Returns: boolean
+      }
+      consume_free_monthly_ai_usage: {
+        Args: { p_feature: string }
         Returns: boolean
       }
     }

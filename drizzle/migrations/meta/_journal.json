@@ -8,6 +8,13 @@
       "when": 1796805895636,
       "tag": "0000_create_rate_limit_support",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798780989458,
+      "tag": "0001_add_free_ai_monthly_quotas",
+      "breakpoints": true
     }
   ]
 }
